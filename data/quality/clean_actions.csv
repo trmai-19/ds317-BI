@@ -1,0 +1,10 @@
+﻿table,column,action,affected
+assessments,date,question_mark_to_empty,11
+vle,week_from,question_mark_to_empty,5243
+vle,week_to,question_mark_to_empty,5243
+studentInfo,imd_band,question_mark_to_empty,1111
+studentInfo,imd_band,normalize_10_20_percent,3516
+studentRegistration,date_registration,question_mark_to_empty,45
+studentRegistration,date_unregistration,question_mark_to_empty,22521
+studentAssessment,score,question_mark_to_empty,173
+studentVle,,remove_exact_duplicate_row,787170

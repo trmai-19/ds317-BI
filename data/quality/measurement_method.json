@@ -1,0 +1,13 @@
+{
+  "rule_score": "Số hạt đạt chia số hạt đo được của quy tắc. Mẫu số 0 cho giá trị N/A.",
+  "score": "Trung bình đều các quy tắc có điểm trong phạm vi đo (rule_mean). Accuracy dùng các phép đối chiếu nội bộ.",
+  "grain_mean": "Trong từng bảng và kỳ, tính số điều kiện đạt chia số điều kiện đo được cho mỗi hạt. Lấy trung bình các hạt có ít nhất một điều kiện đo được. Không gộp hạt khác loại ở ALL_TABLES.",
+  "grain_uniqueness": "Trong toàn bộ bảng, lần xuất hiện đầu tiên theo khóa được tính đạt, các lần lặp bị tính lỗi. grain_mean theo kỳ dùng kỳ của từng dòng. Nếu một khóa trùng trải qua nhiều kỳ, báo cáo quy tắc giữ nhóm khóa đó ở Không rõ kỳ theo cách tính rule_mean cũ.",
+  "grains_total": "Số dòng thuộc bảng và kỳ, cho khía cạnh có quy tắc chính.",
+  "grains_measured": "Số dòng có ít nhất một quy tắc chính đo được trong khía cạnh.",
+  "coverage": "Tổng số phép đo thực hiện được chia tổng số phép đo thuộc phạm vi của điểm đang xem.",
+  "comparison": "Chênh lệch theo điểm phần trăm. Chỉ tính khi hai phía có điểm và cùng tập quy tắc đo được.",
+  "timeliness": "Mốc nghiệp vụ: ngày khai giảng và hạn bài. Không có số đo độ trễ nạp dữ liệu. Đăng ký đạt khi ngày đăng ký ≤ 0. Bài không chuyển điểm đo được khi nối được đúng một bài đánh giá và có cả ngày nộp lẫn hạn. Bài đạt khi ngày nộp ≤ hạn. Bài thi không có hạn nằm ngoài phạm vi. Mốc ngày 27 và các lát cắt TMA/CMA chỉ xuất trong chi tiết quy tắc.",
+  "accuracy": "Ước lượng Chính xác bằng tham chiếu nội bộ OULAD, trong phạm vi các bảng hiện có. Dùng rule_mean theo bảng, kỳ mở hoặc toàn bộ dữ liệu. N/A khi phạm vi không có phép đối chiếu đo được. Điểm Accuracy được tổng hợp ở cấp quy tắc.",
+  "internal_reference": "Các phép kiểm lịch sử học, bằng chứng bài nộp và chuyển điểm nằm ở nhóm tệp internal_reference. Điểm các phép kiểm đo được đi vào rule_mean của Accuracy với trọng số bằng nhau."
+}

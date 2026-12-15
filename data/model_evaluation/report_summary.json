@@ -1,0 +1,148 @@
+{
+  "source": "02_Tong_hop_va_phan_tich_ket_qua_DS317_v3.docx",
+  "model_summary": [
+    {
+      "model": "TabM",
+      "dev_average": 0.3802,
+      "test_average": 0.3788,
+      "test_s1_average": 0.3964,
+      "s1_above_40": "3/6",
+      "peak_feature_set": "F2_base",
+      "peak_strategy": "S1",
+      "peak_macro_f1": 0.4068,
+      "peak_risk_recall": 0.3888
+    },
+    {
+      "model": "LR",
+      "dev_average": 0.3546,
+      "test_average": 0.3745,
+      "test_s1_average": 0.3921,
+      "s1_above_40": "0/6",
+      "peak_feature_set": "F2_phanvi",
+      "peak_strategy": "S1",
+      "peak_macro_f1": 0.396,
+      "peak_risk_recall": 0.3863
+    },
+    {
+      "model": "ANN-LSTM v1",
+      "dev_average": 0.3832,
+      "test_average": 0.3728,
+      "test_s1_average": 0.3953,
+      "s1_above_40": "2/6",
+      "peak_feature_set": "F2_gomcum_phanvi",
+      "peak_strategy": "S1",
+      "peak_macro_f1": 0.4193,
+      "peak_risk_recall": 0.3764
+    },
+    {
+      "model": "RF",
+      "dev_average": 0.3551,
+      "test_average": 0.3719,
+      "test_s1_average": 0.3943,
+      "s1_above_40": "1/6",
+      "peak_feature_set": "F2_phanvi",
+      "peak_strategy": "S2",
+      "peak_macro_f1": 0.4017,
+      "peak_risk_recall": 0.334
+    },
+    {
+      "model": "LGBM",
+      "dev_average": 0.3652,
+      "test_average": 0.3698,
+      "test_s1_average": 0.405,
+      "s1_above_40": "5/6",
+      "peak_feature_set": "F2_gomcum_phanvi",
+      "peak_strategy": "S1",
+      "peak_macro_f1": 0.4109,
+      "peak_risk_recall": 0.4013
+    },
+    {
+      "model": "EDuHINet adapted",
+      "dev_average": 0.3744,
+      "test_average": 0.3674,
+      "test_s1_average": 0.3794,
+      "s1_above_40": "1/6",
+      "peak_feature_set": "F2_gomcum_phanvi",
+      "peak_strategy": "S1",
+      "peak_macro_f1": 0.4026,
+      "peak_risk_recall": 0.3919
+    },
+    {
+      "model": "LSVC",
+      "dev_average": 0.3463,
+      "test_average": 0.3487,
+      "test_s1_average": 0.3895,
+      "s1_above_40": "0/6",
+      "peak_feature_set": "F0",
+      "peak_strategy": "S1",
+      "peak_macro_f1": 0.3965,
+      "peak_risk_recall": 0.3604
+    },
+    {
+      "model": "DT",
+      "dev_average": 0.3399,
+      "test_average": 0.3369,
+      "test_s1_average": 0.3436,
+      "s1_above_40": "0/6",
+      "peak_feature_set": "F1",
+      "peak_strategy": "S1",
+      "peak_macro_f1": 0.3622,
+      "peak_risk_recall": 0.3984
+    }
+  ],
+  "balance_summary": [
+    {
+      "strategy": "S0",
+      "dev_macro_f1": 0.3325,
+      "test_macro_f1": 0.3328,
+      "test_accuracy": 0.4902,
+      "test_risk_recall": 0.2577
+    },
+    {
+      "strategy": "S1",
+      "dev_macro_f1": 0.3805,
+      "test_macro_f1": 0.387,
+      "test_accuracy": 0.4136,
+      "test_risk_recall": 0.3773
+    },
+    {
+      "strategy": "S2",
+      "dev_macro_f1": 0.3741,
+      "test_macro_f1": 0.3756,
+      "test_accuracy": 0.4133,
+      "test_risk_recall": 0.3516
+    }
+  ],
+  "documented_detail": {
+    "model": "ANN-LSTM v1",
+    "feature_set": "F2_gomcum_phanvi",
+    "strategy": "S1",
+    "split": "test",
+    "matrix": [
+      [
+        2312,
+        723,
+        544,
+        712
+      ],
+      [
+        473,
+        488,
+        60,
+        143
+      ],
+      [
+        651,
+        146,
+        698,
+        480
+      ],
+      [
+        505,
+        139,
+        427,
+        712
+      ]
+    ]
+  }
+}

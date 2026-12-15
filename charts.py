@@ -1,0 +1,169 @@
+"""Plotly figures for the overview and shared chart headings."""
+
+from html import escape
+
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
+
+from overview import count_text, percent_text, rate
+
+FAIL = "#b94c75"
+WITHDRAWN = "#eca6bb"
+COMPLETE = "#47ad91"
+JADE_LIGHT = "#9bdccc"
+INK = "#24463c"
+MUTED = "#506c64"
+GRID = "#e5f0eb"
+OUTCOMES = {"Distinction": "#24866f", "Pass": COMPLETE, "Fail": FAIL, "Withdrawn": WITHDRAWN}
+
+
+def chart_heading(title, caption):
+    return f'<div class="chart-copy"><h3>{escape(title)}</h3><p>{escape(caption)}</p></div>'
+
+
+def figure(legend=False, secondary_axis=False):
+    chart = make_subplots(specs=[[{"secondary_y": True}]]) if secondary_axis else go.Figure()
+    chart.update_layout(
+        height=275,
+        margin={"l": 8, "r": 22, "t": 10, "b": 5},
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "system-ui, sans-serif", "size": 12, "color": MUTED},
+        showlegend=legend,
+        legend={"orientation": "h", "yanchor": "top", "y": -0.15, "x": 0,
+                "font": {"size": 11}, "traceorder": "normal"},
+        hoverlabel={"bgcolor": "#fcfffd", "bordercolor": "#cfe8dd", "font_color": INK},
+    )
+    chart.update_xaxes(automargin=True, zeroline=False, gridcolor=GRID, ticks="")
+    chart.update_yaxes(automargin=True, zeroline=False, gridcolor=GRID, ticks="")
+    return chart
+
+
+def component_data(rows, field):
+    return [[count_text(row[field]), count_text(row["n"]), percent_text(rate(row[field], row["n"]))]
+            for row in rows]
+
+
+def by_group(rows):
+    chart = figure(legend=True)
+    labels = [row["label"] for row in rows]
+    for field, name, color in (("fail", "Fail", FAIL), ("withdrawn", "Withdrawn", WITHDRAWN)):
+        chart.add_bar(
+            name=name, y=labels, x=[rate(row[field], row["n"]) for row in rows],
+            orientation="h", marker_color=color, customdata=component_data(rows, field),
+            hovertemplate="<b>%{y} · " + name + "</b><br>%{customdata[0]} / %{customdata[1]} lượt"
+                          "<br>%{customdata[2]}<extra></extra>",
+        )
+    totals = [rate(row["non_completion"], row["n"]) for row in rows]
+    chart.add_scatter(
+        x=[value + 0.015 for value in totals], y=labels, mode="text", textposition="middle right",
+        text=[percent_text(value) for value in totals], textfont={"size": 12, "color": INK},
+        hoverinfo="skip", showlegend=False, cliponaxis=False,
+    )
+    chart.update_layout(barmode="stack", bargap=0.38)
+    chart.update_xaxes(tickformat=".0%", range=[0, min(1.16, max(0.44, max(totals) + 0.17))], dtick=0.2)
+    chart.update_yaxes(categoryorder="array", categoryarray=labels, autorange="reversed", showgrid=False)
+    return chart
+
+
+def by_period(rows, periods):
+    chart = figure(legend=True, secondary_axis=True)
+    found = {row["label"]: row for row in rows}
+    points = [found.get(period) for period in periods]
+    values = [rate(row["non_completion"], row["n"]) if row else None for row in points]
+    chart.add_bar(
+        name="Lượt học", x=periods, y=[row["n"] if row else None for row in points],
+        marker_color=JADE_LIGHT, width=0.52,
+        customdata=[([count_text(row["n"]), row["modules"], f"{row['min_days']}–{row['max_days']}"]
+                     if row else ["", "", ""]) for row in points],
+        hovertemplate="<b>%{x}</b><br>%{customdata[0]} lượt · %{customdata[1]} học phần"
+                      "<br>Thời lượng các lần mở %{customdata[2]} ngày<extra></extra>",
+        secondary_y=False,
+    )
+    chart.add_scatter(
+        name="Tỷ lệ không hoàn thành", x=periods, y=values, mode="lines+markers+text", textposition="top center",
+        text=[percent_text(value) if value is not None else "" for value in values],
+        line={"width": 3, "color": FAIL}, marker={"size": 9, "line": {"color": "white", "width": 2}},
+        textfont={"size": 12, "color": INK}, connectgaps=False,
+        customdata=[([count_text(row["fail"]), count_text(row["withdrawn"]), count_text(row["n"])]
+                     if row else ["", "", ""]) for row in points],
+        hovertemplate="<b>%{x} · %{text}</b><br>%{customdata[0]} Fail · %{customdata[1]} Withdrawn"
+                      "<br>%{customdata[2]} lượt học<extra></extra>",
+        secondary_y=True,
+    )
+    chart.update_xaxes(type="category", categoryorder="array", categoryarray=periods, showgrid=False)
+    chart.update_yaxes(title_text="Lượt học", rangemode="tozero", secondary_y=False)
+    chart.update_yaxes(title_text="Tỷ lệ", tickformat=".0%", tickvals=[0, .25, .5, .75, 1],
+                       range=[0, 1.12], showgrid=False, tickfont_color=FAIL, secondary_y=True)
+    return chart
+
+
+def by_relative_time(rows):
+    chart = figure(legend=True)
+    for field, name, color in (("registrations", "Đăng ký", COMPLETE), ("withdrawals", "Withdrawn", WITHDRAWN)):
+        chart.add_bar(
+            name=name, x=[row["label"] for row in rows], y=[row[field] for row in rows], marker_color=color,
+            customdata=[count_text(row[field]) for row in rows],
+            hovertemplate="<b>%{x} · " + name + "</b><br>%{customdata} lượt<extra></extra>",
+        )
+    chart.update_layout(barmode="group", bargap=0.32)
+    chart.update_xaxes(showgrid=False)
+    chart.update_yaxes(rangemode="tozero")
+    return chart
+
+
+def by_week_activity(rows, bands):
+    chart = figure(legend=True)
+    labels = [row["label"] for row in rows]
+    for field, name, color in (
+        ("completed", "Hoàn thành", COMPLETE), ("fail", "Fail", FAIL), ("withdrawn", "Withdrawn", WITHDRAWN),
+    ):
+        chart.add_bar(
+            name=name, x=labels, y=[rate(row[field], row["n"]) for row in rows],
+            marker_color=color, customdata=component_data(rows, field),
+            hovertemplate="<b>%{x} · " + name + "</b><br>%{customdata[0]} / %{customdata[1]} lượt"
+                          "<br>%{customdata[2]}<extra></extra>",
+        )
+    present = {row["label"]: row for row in rows}
+    chart.update_layout(barmode="stack", bargap=0.4)
+    chart.update_xaxes(
+        type="category", categoryorder="array", categoryarray=list(bands), showgrid=False,
+        tickmode="array", tickvals=list(bands),
+        ticktext=[f"{label}<br>{count_text(present[label]['n'])} lượt" if label in present else label
+                  for label in bands],
+    )
+    chart.update_yaxes(tickformat=".0%", range=[0, 1], dtick=0.25)
+    return chart
+
+
+def by_deadline(rows):
+    chart = figure()
+    labels = [row["label"] for row in rows]
+    shares = [rate(row["on_time"], row["n"]) for row in rows]
+    chart.add_bar(
+        y=labels, x=shares, orientation="h", marker_color=[OUTCOMES[label] for label in labels],
+        text=[percent_text(value) for value in shares], textposition="outside", cliponaxis=False,
+        textfont={"size": 12, "color": INK}, customdata=component_data(rows, "on_time"),
+        hovertemplate="<b>%{y} · %{customdata[2]}</b><br>%{customdata[0]} bài đúng hạn"
+                      "<br>%{customdata[1]} bài có đủ mốc thời gian<extra></extra>",
+    )
+    chart.update_layout(bargap=0.43)
+    chart.update_xaxes(tickformat=".0%", range=[0, 1.14], dtick=0.25)
+    chart.update_yaxes(categoryorder="array", categoryarray=labels, autorange="reversed", showgrid=False)
+    return chart
+
+
+def by_submission_type(rows):
+    chart = figure(legend=True)
+    labels = [row["label"] for row in rows]
+    for field, name, color in (("tma", "TMA", COMPLETE), ("cma", "CMA", JADE_LIGHT),
+                               ("exam", "Exam", WITHDRAWN)):
+        chart.add_bar(
+            name=name, y=labels, x=[row[field] for row in rows], orientation="h", marker_color=color,
+            customdata=[count_text(row[field]) for row in rows],
+            hovertemplate="<b>%{y} · " + name + "</b><br>%{customdata} bài đã nộp<extra></extra>",
+        )
+    chart.update_layout(barmode="stack", bargap=0.43)
+    chart.update_xaxes(rangemode="tozero")
+    chart.update_yaxes(categoryorder="array", categoryarray=labels, autorange="reversed", showgrid=False)
+    return chart

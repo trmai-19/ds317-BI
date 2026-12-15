@@ -1,0 +1,21 @@
+:is(.st-key-eval_filters, .st-key-eval_shap_filters, .st-key-eval_ranking, .st-key-eval_heatmap,
+    .st-key-eval_matrix, .st-key-eval_classes, .st-key-eval_shap_empty, .st-key-eval_shap_rank,
+    .st-key-eval_shap_swarm, .st-key-eval_shap_case) {
+  min-width: 0;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, .86);
+  border: 1px solid #d2e7dd;
+  border-radius: .85rem;
+  padding: .75rem .9rem;
+  gap: .45rem;
+}
+:is(.st-key-eval_ranking, .st-key-eval_heatmap) { min-height: 450px; }
+:is(.st-key-eval_filters, .st-key-eval_shap_filters) [data-testid="stWidgetLabel"] p { font-size: .8rem; }
+.eval-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.eval-kpis .overview-kpi { min-height: 0; }
+
+@media (max-width: 820px) {
+  .eval-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :is(.st-key-eval_filters, .st-key-eval_shap_filters) [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+  :is(.st-key-eval_filters, .st-key-eval_shap_filters) [data-testid="stColumn"] { flex: 1 1 42%; }
+}

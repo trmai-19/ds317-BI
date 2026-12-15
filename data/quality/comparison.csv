@@ -1,0 +1,117 @@
+﻿presentation,rule_id,table,dimension,dimension_scope,rule,unit,basis,main,before_units,before_applicable,before_eligible,before_unmeasured,before_passed,before_violations,before_score,before_coverage,after_units,after_applicable,after_eligible,after_unmeasured,after_passed,after_violations,after_score,after_coverage,comparison_state,score_delta_pp
+ALL,complete.assessments.assessment_type,assessments,Completeness,,Đủ giá trị assessment_type,cell,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,complete.assessments.code_module,assessments,Completeness,,Đủ giá trị code_module,cell,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,complete.assessments.code_presentation,assessments,Completeness,,Đủ giá trị code_presentation,cell,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,complete.assessments.date,assessments,Completeness,,Đủ giá trị date,cell,rule,True,206,182,182,0,182,0,1.0,1.0,206,182,182,0,182,0,1.0,1.0,comparable,0.0
+ALL,complete.assessments.id_assessment,assessments,Completeness,,Đủ giá trị id_assessment,cell,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,complete.assessments.weight,assessments,Completeness,,Đủ giá trị weight,cell,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,complete.courses.code_module,courses,Completeness,,Đủ giá trị code_module,cell,rule,True,22,22,22,0,22,0,1.0,1.0,22,22,22,0,22,0,1.0,1.0,comparable,0.0
+ALL,complete.courses.code_presentation,courses,Completeness,,Đủ giá trị code_presentation,cell,rule,True,22,22,22,0,22,0,1.0,1.0,22,22,22,0,22,0,1.0,1.0,comparable,0.0
+ALL,complete.courses.module_presentation_length,courses,Completeness,,Đủ giá trị module_presentation_length,cell,rule,True,22,22,22,0,22,0,1.0,1.0,22,22,22,0,22,0,1.0,1.0,comparable,0.0
+ALL,complete.studentAssessment.date_submitted,studentAssessment,Completeness,,Đủ giá trị date_submitted,cell,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,complete.studentAssessment.id_assessment,studentAssessment,Completeness,,Đủ giá trị id_assessment,cell,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,complete.studentAssessment.id_student,studentAssessment,Completeness,,Đủ giá trị id_student,cell,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,complete.studentAssessment.is_banked,studentAssessment,Completeness,,Đủ giá trị is_banked,cell,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,complete.studentAssessment.score,studentAssessment,Completeness,,Đủ giá trị score,cell,rule,True,173912,173912,173912,0,173739,173,0.9990052440314642,1.0,173912,173912,173912,0,173739,173,0.9990052440314642,1.0,comparable,0.0
+ALL,complete.studentInfo.age_band,studentInfo,Completeness,,Đủ giá trị age_band,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.code_module,studentInfo,Completeness,,Đủ giá trị code_module,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.code_presentation,studentInfo,Completeness,,Đủ giá trị code_presentation,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.disability,studentInfo,Completeness,,Đủ giá trị disability,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.final_result,studentInfo,Completeness,,Đủ giá trị final_result,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.gender,studentInfo,Completeness,,Đủ giá trị gender,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.highest_education,studentInfo,Completeness,,Đủ giá trị highest_education,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.id_student,studentInfo,Completeness,,Đủ giá trị id_student,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.imd_band,studentInfo,Completeness,,Đủ giá trị imd_band,cell,rule,True,32593,32593,32593,0,31482,1111,0.9659129260884239,1.0,32593,32593,32593,0,31482,1111,0.9659129260884239,1.0,comparable,0.0
+ALL,complete.studentInfo.num_of_prev_attempts,studentInfo,Completeness,,Đủ giá trị num_of_prev_attempts,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.region,studentInfo,Completeness,,Đủ giá trị region,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentInfo.studied_credits,studentInfo,Completeness,,Đủ giá trị studied_credits,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentRegistration.code_module,studentRegistration,Completeness,,Đủ giá trị code_module,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentRegistration.code_presentation,studentRegistration,Completeness,,Đủ giá trị code_presentation,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentRegistration.date_registration,studentRegistration,Completeness,,Đủ giá trị date_registration,cell,rule,True,32593,32593,32593,0,32548,45,0.9986193354401252,1.0,32593,32593,32593,0,32548,45,0.9986193354401252,1.0,comparable,0.0
+ALL,complete.studentRegistration.date_unregistration,studentRegistration,Completeness,,Đủ giá trị date_unregistration,cell,rule,True,32593,10156,10156,0,10063,93,0.990842851516345,1.0,32593,10156,10156,0,10063,93,0.990842851516345,1.0,comparable,0.0
+ALL,complete.studentRegistration.id_student,studentRegistration,Completeness,,Đủ giá trị id_student,cell,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,complete.studentVle.code_module,studentVle,Completeness,,Đủ giá trị code_module,cell,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,complete.studentVle.code_presentation,studentVle,Completeness,,Đủ giá trị code_presentation,cell,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,complete.studentVle.date,studentVle,Completeness,,Đủ giá trị date,cell,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,complete.studentVle.id_site,studentVle,Completeness,,Đủ giá trị id_site,cell,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,complete.studentVle.id_student,studentVle,Completeness,,Đủ giá trị id_student,cell,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,complete.studentVle.sum_click,studentVle,Completeness,,Đủ giá trị sum_click,cell,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,complete.vle.activity_type,vle,Completeness,,Đủ giá trị activity_type,cell,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,complete.vle.code_module,vle,Completeness,,Đủ giá trị code_module,cell,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,complete.vle.code_presentation,vle,Completeness,,Đủ giá trị code_presentation,cell,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,complete.vle.id_site,vle,Completeness,,Đủ giá trị id_site,cell,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,complete.vle.week_from,vle,Completeness,,Đủ giá trị week_from,cell,rule,True,6364,1121,1121,0,1121,0,1.0,1.0,6364,1121,1121,0,1121,0,1.0,1.0,comparable,0.0
+ALL,complete.vle.week_to,vle,Completeness,,Đủ giá trị week_to,cell,rule,True,6364,1121,1121,0,1121,0,1.0,1.0,6364,1121,1121,0,1121,0,1.0,1.0,comparable,0.0
+ALL,consistent.assessment.course_end,assessments,Consistency,,Hạn bài trong độ dài kỳ mở,row,rule,True,206,195,195,0,195,0,1.0,1.0,206,195,195,0,195,0,1.0,1.0,comparable,0.0
+ALL,consistent.assessment.weights,assessments,Consistency,,Tổng trọng số theo nhóm bài tập hoặc thi bằng 100,offering_assessment_group,diagnostic,False,44,44,44,0,39,5,0.8863636363636364,1.0,44,44,44,0,39,5,0.8863636363636364,1.0,comparable,0.0
+ALL,consistent.assessments.course,assessments,Consistency,,Học phần–kỳ có trong courses,row,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,consistent.registration.course_end,studentRegistration,Consistency,,Ngày rút trong độ dài kỳ mở,row,rule,True,32593,10072,10072,0,10071,1,0.999900714853058,1.0,32593,10072,10072,0,10071,1,0.999900714853058,1.0,comparable,0.0
+ALL,consistent.registration.date_order,studentRegistration,Consistency,,Ngày rút từ ngày đăng ký trở đi,row,rule,True,32593,10072,10033,39,10033,0,1.0,0.9961278792692613,32593,10072,10033,39,10033,0,1.0,0.9961278792692613,comparable,0.0
+ALL,consistent.registration.withdrawn,studentRegistration,Consistency,,Withdrawn khớp sự hiện diện của ngày rút,row,rule,True,32593,32593,32593,0,32491,102,0.9968704936642837,1.0,32593,32593,32593,0,32491,102,0.9968704936642837,1.0,comparable,0.0
+ALL,consistent.studentAssessment.assessment,studentAssessment,Consistency,,Có bài đánh giá tương ứng,row,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentAssessment.registration,studentAssessment,Consistency,,Có đăng ký ở học phần–kỳ của bài đánh giá,row,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentInfo.course,studentInfo,Consistency,,Học phần–kỳ có trong courses,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentInfo.registration,studentInfo,Consistency,,Có đăng ký tương ứng,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentRegistration.course,studentRegistration,Consistency,,Học phần–kỳ có trong courses,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentRegistration.profile,studentRegistration,Consistency,,Có hồ sơ tương ứng,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentVle.offering,studentVle,Consistency,,Học phần–kỳ khớp với tài nguyên,row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentVle.profile,studentVle,Consistency,,Có hồ sơ sinh viên tương ứng,row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentVle.registration,studentVle,Consistency,,Có đăng ký tương ứng,row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,consistent.studentVle.site,studentVle,Consistency,,Có tài nguyên tương ứng,row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,consistent.vle.course,vle,Consistency,,Học phần–kỳ có trong courses,row,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,consistent.vle.weeks,vle,Consistency,,Tuần kết thúc từ tuần bắt đầu trở đi,row,rule,True,6364,1121,1121,0,1121,0,1.0,1.0,6364,1121,1121,0,1121,0,1.0,1.0,comparable,0.0
+ALL,timely.registration.day0,studentRegistration,Timeliness,Mốc nghiệp vụ: ngày khai giảng và hạn bài. Không có số đo độ trễ nạp dữ liệu.,Đăng ký trước hoặc vào ngày khai giảng,row,operational,True,32593,32593,32548,45,32314,234,0.9928106181639424,0.9986193354401252,32593,32593,32548,45,32314,234,0.9928106181639424,0.9986193354401252,comparable,0.0
+ALL,timely.registration.day27,studentRegistration,Timeliness,Mốc nghiệp vụ: ngày khai giảng và hạn bài. Không có số đo độ trễ nạp dữ liệu.,Đăng ký đến hết ngày 27,row,diagnostic,False,32593,32593,32548,45,32530,18,0.9994469706279956,0.9986193354401252,32593,32593,32548,45,32530,18,0.9994469706279956,0.9986193354401252,comparable,0.0
+ALL,timely.submission.all,studentAssessment,Timeliness,Mốc nghiệp vụ: ngày khai giảng và hạn bài. Không có số đo độ trễ nạp dữ liệu.,Nộp bài đúng hạn theo lịch đánh giá,row,operational,True,173912,169138,169138,0,119820,49318,0.7084156132861923,1.0,173912,169138,169138,0,119820,49318,0.7084156132861923,1.0,comparable,0.0
+ALL,timely.submission.cma,studentAssessment,Timeliness,Mốc nghiệp vụ: ngày khai giảng và hạn bài. Không có số đo độ trễ nạp dữ liệu.,Bài CMA nộp đúng hạn theo lịch,row,operational,False,173912,69956,69956,0,36965,32991,0.5284035679570015,1.0,173912,69956,69956,0,36965,32991,0.5284035679570015,1.0,comparable,0.0
+ALL,timely.submission.tma,studentAssessment,Timeliness,Mốc nghiệp vụ: ngày khai giảng và hạn bài. Không có số đo độ trễ nạp dữ liệu.,Bài TMA nộp đúng hạn theo lịch,row,operational,False,173912,97088,97088,0,80768,16320,0.8319050758075148,1.0,173912,97088,97088,0,80768,16320,0.8319050758075148,1.0,comparable,0.0
+ALL,unique.assessments.key,assessments,Uniqueness,,Duy nhất theo id_assessment,row,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,unique.courses.key,courses,Uniqueness,,"Duy nhất theo code_module, code_presentation",row,rule,True,22,22,22,0,22,0,1.0,1.0,22,22,22,0,22,0,1.0,1.0,comparable,0.0
+ALL,unique.studentAssessment.key,studentAssessment,Uniqueness,,"Duy nhất theo id_assessment, id_student",row,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,unique.studentInfo.key,studentInfo,Uniqueness,,"Duy nhất theo code_module, code_presentation, id_student",row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,unique.studentRegistration.key,studentRegistration,Uniqueness,,"Duy nhất theo code_module, code_presentation, id_student",row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,unique.studentVle.exact,studentVle,Uniqueness,,Không trùng toàn dòng,row,rule,True,10655280,10655280,10655280,0,9868110,787170,0.9261239498164291,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,7.387605
+ALL,unique.studentVle.key,studentVle,Uniqueness,,Lặp khóa lượt học–tài nguyên–ngày,row,diagnostic,False,10655280,10655280,10655280,0,8459320,2195960,0.7939087475880502,1.0,9868110,9868110,9868110,0,8459320,1408790,0.8572381134786702,1.0,comparable,6.332937
+ALL,unique.vle.key,vle,Uniqueness,,Duy nhất theo id_site,row,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,valid.assessments.assessment_type,assessments,Validity,,assessment_type thuộc danh mục,row,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,valid.assessments.date,assessments,Validity,,"date là số nguyên, IS NOT NULL",row,rule,True,206,195,195,0,195,0,1.0,1.0,206,195,195,0,195,0,1.0,1.0,comparable,0.0
+ALL,valid.assessments.id_assessment,assessments,Validity,,"id_assessment là số nguyên, > 0",row,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,valid.assessments.module,assessments,Validity,,Mã học phần thuộc AAA–GGG,row,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,valid.assessments.period,assessments,Validity,,Kỳ mở có dạng YYYYB hoặc YYYYJ,row,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,valid.assessments.weight,assessments,Validity,,weight trong khoảng 0–100,row,rule,True,206,206,206,0,206,0,1.0,1.0,206,206,206,0,206,0,1.0,1.0,comparable,0.0
+ALL,valid.courses.module,courses,Validity,,Mã học phần thuộc AAA–GGG,row,rule,True,22,22,22,0,22,0,1.0,1.0,22,22,22,0,22,0,1.0,1.0,comparable,0.0
+ALL,valid.courses.module_presentation_length,courses,Validity,,"module_presentation_length là số nguyên, > 0",row,rule,True,22,22,22,0,22,0,1.0,1.0,22,22,22,0,22,0,1.0,1.0,comparable,0.0
+ALL,valid.courses.period,courses,Validity,,Kỳ mở có dạng YYYYB hoặc YYYYJ,row,rule,True,22,22,22,0,22,0,1.0,1.0,22,22,22,0,22,0,1.0,1.0,comparable,0.0
+ALL,valid.studentAssessment.date_submitted,studentAssessment,Validity,,"date_submitted là số nguyên, IS NOT NULL",row,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,valid.studentAssessment.id_assessment,studentAssessment,Validity,,"id_assessment là số nguyên, > 0",row,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,valid.studentAssessment.id_student,studentAssessment,Validity,,"id_student là số nguyên, > 0",row,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,valid.studentAssessment.is_banked,studentAssessment,Validity,,is_banked thuộc danh mục,row,rule,True,173912,173912,173912,0,173912,0,1.0,1.0,173912,173912,173912,0,173912,0,1.0,1.0,comparable,0.0
+ALL,valid.studentAssessment.score,studentAssessment,Validity,,score trong khoảng 0–100,row,rule,True,173912,173739,173739,0,173739,0,1.0,1.0,173912,173739,173739,0,173739,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.age_band,studentInfo,Validity,,age_band thuộc danh mục,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.disability,studentInfo,Validity,,disability thuộc danh mục,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.final_result,studentInfo,Validity,,final_result thuộc danh mục,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.gender,studentInfo,Validity,,gender thuộc danh mục,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.highest_education,studentInfo,Validity,,highest_education thuộc danh mục,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.id_student,studentInfo,Validity,,"id_student là số nguyên, > 0",row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.imd_band,studentInfo,Validity,,imd_band thuộc danh mục,row,rule,True,32593,31482,31482,0,27966,3516,0.8883171336001525,1.0,32593,31482,31482,0,31482,0,1.0,1.0,comparable,11.168287
+ALL,valid.studentInfo.module,studentInfo,Validity,,Mã học phần thuộc AAA–GGG,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.num_of_prev_attempts,studentInfo,Validity,,"num_of_prev_attempts là số nguyên, >= 0",row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.period,studentInfo,Validity,,Kỳ mở có dạng YYYYB hoặc YYYYJ,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentInfo.studied_credits,studentInfo,Validity,,"studied_credits là số nguyên, > 0",row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentRegistration.date_registration,studentRegistration,Validity,,"date_registration là số nguyên, IS NOT NULL",row,rule,True,32593,32548,32548,0,32548,0,1.0,1.0,32593,32548,32548,0,32548,0,1.0,1.0,comparable,0.0
+ALL,valid.studentRegistration.date_unregistration,studentRegistration,Validity,,"date_unregistration là số nguyên, IS NOT NULL",row,rule,True,32593,10072,10072,0,10072,0,1.0,1.0,32593,10072,10072,0,10072,0,1.0,1.0,comparable,0.0
+ALL,valid.studentRegistration.id_student,studentRegistration,Validity,,"id_student là số nguyên, > 0",row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentRegistration.module,studentRegistration,Validity,,Mã học phần thuộc AAA–GGG,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentRegistration.period,studentRegistration,Validity,,Kỳ mở có dạng YYYYB hoặc YYYYJ,row,rule,True,32593,32593,32593,0,32593,0,1.0,1.0,32593,32593,32593,0,32593,0,1.0,1.0,comparable,0.0
+ALL,valid.studentVle.date,studentVle,Validity,,"date là số nguyên, IS NOT NULL",row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,valid.studentVle.id_site,studentVle,Validity,,"id_site là số nguyên, > 0",row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,valid.studentVle.id_student,studentVle,Validity,,"id_student là số nguyên, > 0",row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,valid.studentVle.module,studentVle,Validity,,Mã học phần thuộc AAA–GGG,row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,valid.studentVle.period,studentVle,Validity,,Kỳ mở có dạng YYYYB hoặc YYYYJ,row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,valid.studentVle.sum_click,studentVle,Validity,,"sum_click là số nguyên, > 0",row,rule,True,10655280,10655280,10655280,0,10655280,0,1.0,1.0,9868110,9868110,9868110,0,9868110,0,1.0,1.0,comparable,0.0
+ALL,valid.vle.activity_type,vle,Validity,,activity_type thuộc danh mục,row,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,valid.vle.id_site,vle,Validity,,"id_site là số nguyên, > 0",row,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,valid.vle.module,vle,Validity,,Mã học phần thuộc AAA–GGG,row,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,valid.vle.period,vle,Validity,,Kỳ mở có dạng YYYYB hoặc YYYYJ,row,rule,True,6364,6364,6364,0,6364,0,1.0,1.0,6364,6364,6364,0,6364,0,1.0,1.0,comparable,0.0
+ALL,valid.vle.week_from,vle,Validity,,"week_from là số nguyên, BETWEEN 0 AND 52",row,rule,True,6364,1121,1121,0,1121,0,1.0,1.0,6364,1121,1121,0,1121,0,1.0,1.0,comparable,0.0
+ALL,valid.vle.week_to,vle,Validity,,"week_to là số nguyên, BETWEEN 0 AND 52",row,rule,True,6364,1121,1121,0,1121,0,1.0,1.0,6364,1121,1121,0,1121,0,1.0,1.0,comparable,0.0

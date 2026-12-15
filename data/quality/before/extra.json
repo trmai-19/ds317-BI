@@ -1,0 +1,52 @@
+{
+  "imd_labels": [
+    {
+      "label": "0-10%",
+      "rows": 3311
+    },
+    {
+      "label": "10-20",
+      "rows": 3516
+    },
+    {
+      "label": "20-30%",
+      "rows": 3654
+    },
+    {
+      "label": "30-40%",
+      "rows": 3539
+    },
+    {
+      "label": "40-50%",
+      "rows": 3256
+    },
+    {
+      "label": "50-60%",
+      "rows": 3124
+    },
+    {
+      "label": "60-70%",
+      "rows": 2905
+    },
+    {
+      "label": "70-80%",
+      "rows": 2879
+    },
+    {
+      "label": "80-90%",
+      "rows": 2762
+    },
+    {
+      "label": "90-100%",
+      "rows": 2536
+    },
+    {
+      "label": null,
+      "rows": 1111
+    }
+  ],
+  "withdraw_mismatch": {
+    "withdrawn_no_date": 93,
+    "date_not_withdrawn": 9
+  }
+}

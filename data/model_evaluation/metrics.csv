@@ -1,0 +1,289 @@
+﻿model,feature_set,strategy,split,macro_f1,risk_recall_mean,accuracy,mcc,recall_fail,recall_withdrawn,source
+DT,F0,S0,dev,0.3046,,,,,,Tổng hợp kết quả DS317 v3
+DT,F0,S0,test,0.329,,,,,,Tổng hợp kết quả DS317 v3
+DT,F0,S1,dev,0.3429,,,,,,Tổng hợp kết quả DS317 v3
+DT,F0,S1,test,0.2909,,,,,,Tổng hợp kết quả DS317 v3
+DT,F0,S2,dev,0.3316,,,,,,Tổng hợp kết quả DS317 v3
+DT,F0,S2,test,0.3219,,,,,,Tổng hợp kết quả DS317 v3
+DT,F1,S0,dev,0.3317,,,,,,Tổng hợp kết quả DS317 v3
+DT,F1,S0,test,0.3342,,,,,,Tổng hợp kết quả DS317 v3
+DT,F1,S1,dev,0.3563,,,,,,Tổng hợp kết quả DS317 v3
+DT,F1,S1,test,0.3622,0.3984,,,,,Tổng hợp kết quả DS317 v3
+DT,F1,S2,dev,0.3394,,,,,,Tổng hợp kết quả DS317 v3
+DT,F1,S2,test,0.3434,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_base,S0,dev,0.329,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_base,S0,test,0.3336,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_base,S1,dev,0.3556,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_base,S1,test,0.362,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_base,S2,dev,0.3495,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_base,S2,test,0.356,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum,S0,dev,0.3294,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum,S0,test,0.3328,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum,S1,dev,0.3545,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum,S1,test,0.3619,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum,S2,dev,0.3441,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum,S2,test,0.3488,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_phanvi,S0,dev,0.3281,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_phanvi,S0,test,0.3427,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_phanvi,S1,dev,0.3485,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_phanvi,S1,test,0.3423,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_phanvi,S2,dev,0.3468,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_phanvi,S2,test,0.3221,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum_phanvi,S0,dev,0.3319,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum_phanvi,S0,test,0.3352,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum_phanvi,S1,dev,0.3469,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum_phanvi,S1,test,0.3425,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum_phanvi,S2,dev,0.3466,,,,,,Tổng hợp kết quả DS317 v3
+DT,F2_gomcum_phanvi,S2,test,0.3022,,,,,,Tổng hợp kết quả DS317 v3
+LR,F0,S0,dev,0.3037,,,,,,Tổng hợp kết quả DS317 v3
+LR,F0,S0,test,0.3375,,,,,,Tổng hợp kết quả DS317 v3
+LR,F0,S1,dev,0.3516,,,,,,Tổng hợp kết quả DS317 v3
+LR,F0,S1,test,0.3849,,,,,,Tổng hợp kết quả DS317 v3
+LR,F0,S2,dev,0.3582,,,,,,Tổng hợp kết quả DS317 v3
+LR,F0,S2,test,0.3764,,,,,,Tổng hợp kết quả DS317 v3
+LR,F1,S0,dev,0.3399,,,,,,Tổng hợp kết quả DS317 v3
+LR,F1,S0,test,0.3517,,,,,,Tổng hợp kết quả DS317 v3
+LR,F1,S1,dev,0.3665,,,,,,Tổng hợp kết quả DS317 v3
+LR,F1,S1,test,0.3933,,,,,,Tổng hợp kết quả DS317 v3
+LR,F1,S2,dev,0.3685,,,,,,Tổng hợp kết quả DS317 v3
+LR,F1,S2,test,0.3853,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_base,S0,dev,0.3348,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_base,S0,test,0.3492,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_base,S1,dev,0.3685,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_base,S1,test,0.3954,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_base,S2,dev,0.3624,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_base,S2,test,0.3837,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum,S0,dev,0.3333,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum,S0,test,0.3514,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum,S1,dev,0.3694,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum,S1,test,0.3922,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum,S2,dev,0.3647,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum,S2,test,0.3845,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_phanvi,S0,dev,0.3336,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_phanvi,S0,test,0.351,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_phanvi,S1,dev,0.3744,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_phanvi,S1,test,0.396,0.3863,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_phanvi,S2,dev,0.372,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_phanvi,S2,test,0.3826,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum_phanvi,S0,dev,0.3328,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum_phanvi,S0,test,0.3536,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum_phanvi,S1,dev,0.3756,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum_phanvi,S1,test,0.3909,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum_phanvi,S2,dev,0.3733,,,,,,Tổng hợp kết quả DS317 v3
+LR,F2_gomcum_phanvi,S2,test,0.3818,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F0,S0,dev,0.3168,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F0,S0,test,0.3282,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F0,S1,dev,0.3731,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F0,S1,test,0.3906,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F0,S2,dev,0.3661,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F0,S2,test,0.3409,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F1,S0,dev,0.335,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F1,S0,test,0.3404,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F1,S1,dev,0.3888,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F1,S1,test,0.4046,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F1,S2,dev,0.3816,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F1,S2,test,0.378,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_base,S0,dev,0.3347,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_base,S0,test,0.3401,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_base,S1,dev,0.3848,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_base,S1,test,0.4057,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_base,S2,dev,0.3802,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_base,S2,test,0.3786,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum,S0,dev,0.3322,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum,S0,test,0.3255,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum,S1,dev,0.3889,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum,S1,test,0.4093,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum,S2,dev,0.3867,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum,S2,test,0.3704,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_phanvi,S0,dev,0.3366,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_phanvi,S0,test,0.3404,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_phanvi,S1,dev,0.3877,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_phanvi,S1,test,0.4088,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_phanvi,S2,dev,0.386,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_phanvi,S2,test,0.3798,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum_phanvi,S0,dev,0.3269,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum_phanvi,S0,test,0.3283,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum_phanvi,S1,dev,0.3853,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum_phanvi,S1,test,0.4109,0.4013,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum_phanvi,S2,dev,0.3821,,,,,,Tổng hợp kết quả DS317 v3
+LGBM,F2_gomcum_phanvi,S2,test,0.3767,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F0,S0,dev,0.28,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F0,S0,test,0.3034,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F0,S1,dev,0.3694,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F0,S1,test,0.3965,0.3604,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F0,S2,dev,0.3477,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F0,S2,test,0.359,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F1,S0,dev,0.3031,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F1,S0,test,0.2823,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F1,S1,dev,0.3811,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F1,S1,test,0.3908,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F1,S2,dev,0.3559,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F1,S2,test,0.3721,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_base,S0,dev,0.3033,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_base,S0,test,0.2859,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_base,S1,dev,0.3849,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_base,S1,test,0.3838,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_base,S2,dev,0.3592,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_base,S2,test,0.3729,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum,S0,dev,0.3025,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum,S0,test,0.2793,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum,S1,dev,0.3839,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum,S1,test,0.3956,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum,S2,dev,0.361,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum,S2,test,0.3702,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_phanvi,S0,dev,0.3029,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_phanvi,S0,test,0.2881,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_phanvi,S1,dev,0.3851,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_phanvi,S1,test,0.383,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_phanvi,S2,dev,0.3612,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_phanvi,S2,test,0.3721,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum_phanvi,S0,dev,0.3035,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum_phanvi,S0,test,0.2837,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum_phanvi,S1,dev,0.387,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum_phanvi,S1,test,0.3875,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum_phanvi,S2,dev,0.3615,,,,,,Tổng hợp kết quả DS317 v3
+LSVC,F2_gomcum_phanvi,S2,test,0.3697,,,,,,Tổng hợp kết quả DS317 v3
+RF,F0,S0,dev,0.2783,,,,,,Tổng hợp kết quả DS317 v3
+RF,F0,S0,test,0.3087,,,,,,Tổng hợp kết quả DS317 v3
+RF,F0,S1,dev,0.3677,,,,,,Tổng hợp kết quả DS317 v3
+RF,F0,S1,test,0.3819,,,,,,Tổng hợp kết quả DS317 v3
+RF,F0,S2,dev,0.3644,,,,,,Tổng hợp kết quả DS317 v3
+RF,F0,S2,test,0.3751,,,,,,Tổng hợp kết quả DS317 v3
+RF,F1,S0,dev,0.3108,,,,,,Tổng hợp kết quả DS317 v3
+RF,F1,S0,test,0.3307,,,,,,Tổng hợp kết quả DS317 v3
+RF,F1,S1,dev,0.3897,,,,,,Tổng hợp kết quả DS317 v3
+RF,F1,S1,test,0.3931,,,,,,Tổng hợp kết quả DS317 v3
+RF,F1,S2,dev,0.3812,,,,,,Tổng hợp kết quả DS317 v3
+RF,F1,S2,test,0.4001,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_base,S0,dev,0.3129,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_base,S0,test,0.3272,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_base,S1,dev,0.3845,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_base,S1,test,0.395,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_base,S2,dev,0.3804,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_base,S2,test,0.3956,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum,S0,dev,0.3121,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum,S0,test,0.3326,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum,S1,dev,0.385,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum,S1,test,0.3984,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum,S2,dev,0.3774,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum,S2,test,0.4013,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_phanvi,S0,dev,0.3086,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_phanvi,S0,test,0.3213,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_phanvi,S1,dev,0.3886,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_phanvi,S1,test,0.3963,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_phanvi,S2,dev,0.3794,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_phanvi,S2,test,0.4017,0.334,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum_phanvi,S0,dev,0.3091,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum_phanvi,S0,test,0.3328,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum_phanvi,S1,dev,0.3857,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum_phanvi,S1,test,0.4014,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum_phanvi,S2,dev,0.3761,,,,,,Tổng hợp kết quả DS317 v3
+RF,F2_gomcum_phanvi,S2,test,0.401,,,,,,Tổng hợp kết quả DS317 v3
+ANN-LSTM v1,F0,S0,dev,0.333785714099056,0.36373874013489726,0.41603933015824246,0.1481101355818752,0.5445598687807545,0.18291761148904007,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F0,S0,test,0.340569580674282,0.33332344150450455,0.47335287094323236,0.18047547119690294,0.460253164556962,0.2063937184520471,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F0,S1,dev,0.3797382565790288,0.4266468631070678,0.39898601935781225,0.1723361410719217,0.46856205576817933,0.3847316704459562,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F0,S1,test,0.3902122831946128,0.3981442171848044,0.40833604689026376,0.1941056364828671,0.3240506329113924,0.4722378014582165,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F0,S2,dev,0.3736612328192578,0.3675450983503784,0.40267322169304043,0.16355713705408306,0.47129579004920724,0.2637944066515495,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F0,S2,test,0.37731994721706613,0.3539109877393385,0.4185390209486595,0.16594787011247172,0.3539240506329114,0.35389792484576554,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F1,S0,dev,0.3747250396350534,0.37182216304297067,0.4509141189122753,0.1966709117927875,0.4904319300164024,0.25321239606953894,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F1,S0,test,0.34476056530923993,0.27736626507734796,0.5005969825246934,0.20021835057873544,0.3432911392405063,0.21144139091418956,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F1,S1,dev,0.40024466630647515,0.46168969987606245,0.4200337993547396,0.20265938921285362,0.4691088026243849,0.45427059712774,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F1,S1,test,0.39101850027558843,0.37813640784625546,0.41387170302832954,0.1964173238349897,0.2789873417721519,0.47728547392035897,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F1,S2,dev,0.39302217243091486,0.4045505207732811,0.4212628667998156,0.19700311872472512,0.4576271186440678,0.35147392290249435,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F1,S2,test,0.38259836727268115,0.34310683885074933,0.41636817540432,0.17346293777543847,0.3670886075949367,0.319125070106562,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_base,S0,dev,0.37752326947004955,0.35841818654440694,0.4506068520510063,0.19471410718506793,0.47949699289229086,0.23733938019652306,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_base,S0,test,0.334670622635703,0.2637851154007256,0.497774883317052,0.19368733993671175,0.3559493670886076,0.17162086371284352,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_base,S1,dev,0.40299892004682225,0.4571066139839084,0.42617913658011986,0.20466631193395957,0.46145434663750684,0.4527588813303099,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_base,S1,test,0.39229889765018805,0.385030349929361,0.4108325192662542,0.19790671122674866,0.31240506329113926,0.45765563656758274,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_base,S2,dev,0.3926649354205597,0.38910233919216186,0.43324627438930713,0.20026629689224892,0.490978676872608,0.2872260015117158,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_base,S2,test,0.38128788616013165,0.3534320623043228,0.41300336481059374,0.17354942016734576,0.3888607594936709,0.31800336511497473,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum,S0,dev,0.3661624659631006,0.3310721652126011,0.4524504532186204,0.19165354128615705,0.4406779661016949,0.2214663643235072,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum,S0,test,0.3330050861751222,0.291228266965788,0.48985129708021274,0.19099406919700934,0.44,0.142456533931576,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum,S1,dev,0.402094269439218,0.4593491852727969,0.42955907205407895,0.20663527007723462,0.4833242208857299,0.43537414965986393,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum,S1,test,0.37850328894183305,0.3784169760821259,0.3885813524367741,0.18587086291920368,0.31544303797468354,0.44139091418956816,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum,S2,dev,0.39068001141988185,0.3945611292326906,0.4357044092794592,0.1988675101086682,0.5177692728266813,0.2713529856386999,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum,S2,test,0.3807583923840034,0.34296272105752645,0.4145229566916314,0.17144128123743396,0.36455696202531646,0.3213684800897364,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_phanvi,S0,dev,0.3765868612358142,0.3472164881990704,0.45752035642955907,0.2026480851968388,0.4926189174412247,0.2018140589569161,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_phanvi,S0,test,0.3385292008767921,0.2727780656978354,0.502225116682948,0.200014290758087,0.3139240506329114,0.2316320807627594,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_phanvi,S1,dev,0.3983123114820459,0.4790101691609151,0.41127669380857274,0.20578136783685166,0.4674685620557682,0.490551776266062,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_phanvi,S1,test,0.4002419852476659,0.3687187715200523,0.4316726364919136,0.201893214681743,0.28202531645569623,0.4554122265844083,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_phanvi,S2,dev,0.3867874964673243,0.40615708041311416,0.405284990013827,0.1882752368909355,0.4986331328594861,0.31368102796674224,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_phanvi,S2,test,0.390699764429841,0.35183512356503405,0.4215782047107348,0.18446222308021665,0.3716455696202532,0.3320246775098149,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum_phanvi,S0,dev,0.3697896607348137,0.3684850648843463,0.45168228606544786,0.19437657012882048,0.4920721705850191,0.24489795918367346,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum_phanvi,S0,test,0.3503877212209827,0.2779663062538603,0.4971236296537501,0.20017977882866492,0.4050632911392405,0.15086932136848008,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum_phanvi,S1,dev,0.3931371025913314,0.4478720471847083,0.4054386234444615,0.20353190186373749,0.5472936030617824,0.34845049130763417,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum_phanvi,S1,test,0.4193297767674762,0.37637234926201746,0.456962987083469,0.22162455958376373,0.3534177215189873,0.39932697700504766,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum_phanvi,S2,dev,0.3857979169091559,0.41727158028025013,0.4015977876785989,0.18564482494746415,0.45434663750683435,0.3801965230536659,Lần chạy chính thức ANN-LSTM v1
+ANN-LSTM v1,F2_gomcum_phanvi,S2,test,0.38495983697307923,0.3506588951915773,0.41028980788016933,0.17991327990706102,0.37265822784810126,0.3286595625350533,Lần chạy chính thức ANN-LSTM v1
+EDuHINet adapted,F0,S0,dev,0.3301,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F0,S0,test,0.3208,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F0,S1,dev,0.3789,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F0,S1,test,0.3683,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F0,S2,dev,0.3726,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F0,S2,test,0.3763,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F1,S0,dev,0.3592,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F1,S0,test,0.3329,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F1,S1,dev,0.3762,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F1,S1,test,0.365,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F1,S2,dev,0.3909,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F1,S2,test,0.3721,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_base,S0,dev,0.3592,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_base,S0,test,0.3303,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_base,S1,dev,0.3854,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_base,S1,test,0.378,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_base,S2,dev,0.3899,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_base,S2,test,0.3858,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum,S0,dev,0.366,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum,S0,test,0.3446,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum,S1,dev,0.3907,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum,S1,test,0.3959,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum,S2,dev,0.3891,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum,S2,test,0.392,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_phanvi,S0,dev,0.3438,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_phanvi,S0,test,0.3327,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_phanvi,S1,dev,0.3908,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_phanvi,S1,test,0.3669,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_phanvi,S2,dev,0.388,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_phanvi,S2,test,0.3828,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum_phanvi,S0,dev,0.3529,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum_phanvi,S0,test,0.3801,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum_phanvi,S1,dev,0.3859,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum_phanvi,S1,test,0.4026,0.3919,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum_phanvi,S2,dev,0.389,,,,,,Tổng hợp kết quả DS317 v3
+EDuHINet adapted,F2_gomcum_phanvi,S2,test,0.387,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F0,S0,dev,0.3282,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F0,S0,test,0.3434,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F0,S1,dev,0.3835,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F0,S1,test,0.381,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F0,S2,dev,0.3768,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F0,S2,test,0.3795,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F1,S0,dev,0.3607,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F1,S0,test,0.3468,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F1,S1,dev,0.3986,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F1,S1,test,0.406,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F1,S2,dev,0.4025,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F1,S2,test,0.391,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_base,S0,dev,0.3545,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_base,S0,test,0.3599,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_base,S1,dev,0.4006,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_base,S1,test,0.4068,0.3888,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_base,S2,dev,0.4048,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_base,S2,test,0.3928,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum,S0,dev,0.355,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum,S0,test,0.3495,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum,S1,dev,0.3946,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum,S1,test,0.3834,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum,S2,dev,0.3909,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum,S2,test,0.3925,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_phanvi,S0,dev,0.3615,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_phanvi,S0,test,0.3445,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_phanvi,S1,dev,0.3942,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_phanvi,S1,test,0.3948,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_phanvi,S2,dev,0.3951,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_phanvi,S2,test,0.3989,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum_phanvi,S0,dev,0.3484,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum_phanvi,S0,test,0.3648,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum_phanvi,S1,dev,0.3966,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum_phanvi,S1,test,0.4065,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum_phanvi,S2,dev,0.3974,,,,,,Tổng hợp kết quả DS317 v3
+TabM,F2_gomcum_phanvi,S2,test,0.377,,,,,,Tổng hợp kết quả DS317 v3
