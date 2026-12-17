@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from overview import count_text, percent_text, rate
+from prediction_data import OUTCOMES as OUTCOME_LABELS
 
 FAIL = "#6C4AB6"
 WITHDRAWN = "#8D72E1"
@@ -30,12 +31,12 @@ def figure(legend=False, secondary_axis=False):
     chart = make_subplots(specs=[[{"secondary_y": True}]]) if secondary_axis else go.Figure()
     chart.update_layout(
         height=275,
-        margin={"l": 8, "r": 22, "t": 10, "b": 5},
+        margin={"l": 18, "r": 18, "t": 10, "b": 10},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font={"family": "system-ui, sans-serif", "size": 12, "color": MUTED},
         showlegend=legend,
-        legend={"orientation": "h", "yanchor": "top", "y": -0.15, "x": 0,
+        legend={"orientation": "h", "yanchor": "top", "y": -0.15, "x": .5, "xanchor": "center",
                 "font": {"size": 11}, "traceorder": "normal"},
         hoverlabel={"bgcolor": "#F5F5FE", "bordercolor": "#D7D1F0", "font_color": INK},
     )
@@ -52,7 +53,8 @@ def component_data(rows, field):
 def by_group(rows):
     chart = figure(legend=True)
     labels = [row["label"] for row in rows]
-    for field, name, color in (("fail", "Fail", FAIL), ("withdrawn", "Withdrawn", WITHDRAWN)):
+    for field, name, color in (("fail", OUTCOME_LABELS["Fail"], FAIL),
+                               ("withdrawn", OUTCOME_LABELS["Withdrawn"], WITHDRAWN)):
         chart.add_bar(
             name=name, y=labels, x=[rate(row[field], row["n"]) for row in rows],
             orientation="h", marker_color=color, customdata=component_data(rows, field),
@@ -92,7 +94,7 @@ def by_period(rows, periods):
         textfont={"size": 12, "color": INK}, connectgaps=False,
         customdata=[([count_text(row["fail"]), count_text(row["withdrawn"]), count_text(row["n"])]
                      if row else ["", "", ""]) for row in points],
-        hovertemplate="<b>%{x} · %{text}</b><br>%{customdata[0]} Fail · %{customdata[1]} Withdrawn"
+        hovertemplate="<b>%{x} · %{text}</b><br>%{customdata[0]} không đạt · %{customdata[1]} rút học phần"
                       "<br>%{customdata[2]} lượt học<extra></extra>",
         secondary_y=True,
     )
@@ -105,7 +107,8 @@ def by_period(rows, periods):
 
 def by_relative_time(rows):
     chart = figure(legend=True)
-    for field, name, color in (("registrations", "Đăng ký", BLUE_DEEP), ("withdrawals", "Withdrawn", WITHDRAWN)):
+    for field, name, color in (("registrations", "Đăng ký", BLUE_DEEP),
+                               ("withdrawals", OUTCOME_LABELS["Withdrawn"], WITHDRAWN)):
         chart.add_bar(
             name=name, x=[row["label"] for row in rows], y=[row[field] for row in rows], marker_color=color,
             customdata=[count_text(row[field]) for row in rows],
@@ -121,7 +124,8 @@ def by_week_activity(rows, bands):
     chart = figure(legend=True)
     labels = [row["label"] for row in rows]
     for field, name, color in (
-        ("completed", "Hoàn thành", COMPLETE), ("fail", "Fail", FAIL), ("withdrawn", "Withdrawn", WITHDRAWN),
+        ("completed", "Hoàn thành", COMPLETE), ("fail", OUTCOME_LABELS["Fail"], FAIL),
+        ("withdrawn", OUTCOME_LABELS["Withdrawn"], WITHDRAWN),
     ):
         chart.add_bar(
             name=name, x=labels, y=[rate(row[field], row["n"]) for row in rows],
@@ -143,10 +147,10 @@ def by_week_activity(rows, bands):
 
 def by_deadline(rows):
     chart = figure()
-    labels = [row["label"] for row in rows]
+    labels = [OUTCOME_LABELS[row["label"]] for row in rows]
     shares = [rate(row["on_time"], row["n"]) for row in rows]
     chart.add_bar(
-        y=labels, x=shares, orientation="h", marker_color=[OUTCOMES[label] for label in labels],
+        y=labels, x=shares, orientation="h", marker_color=[OUTCOMES[row["label"]] for row in rows],
         text=[percent_text(value) for value in shares], textposition="outside", cliponaxis=False,
         textfont={"size": 12, "color": INK}, customdata=component_data(rows, "on_time"),
         hovertemplate="<b>%{y} · %{customdata[2]}</b><br>%{customdata[0]} bài đúng hạn"
@@ -160,7 +164,7 @@ def by_deadline(rows):
 
 def by_submission_type(rows):
     chart = figure(legend=True)
-    labels = [row["label"] for row in rows]
+    labels = [OUTCOME_LABELS[row["label"]] for row in rows]
     for field, name, color in (("tma", "TMA", FAIL), ("cma", "CMA", PERIWINKLE),
                                ("exam", "Bài thi", BLUE_DEEP)):
         chart.add_bar(

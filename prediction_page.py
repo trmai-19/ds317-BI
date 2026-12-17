@@ -4,20 +4,22 @@ import csv
 from hashlib import blake2s
 from html import escape
 from inspect import signature
+from unicodedata import combining, normalize
 
 import pandas as pd
 import streamlit as st
 
 import prediction_charts as charts
+from forecast_session import browser_ready, forget_forecast, recover_forecast, remember_forecast
 from model_evaluation_data import FEATURES, load_report
 from overview import ROOT, count_text, percent_text
-from prediction_data import OUTCOMES, RAW_FILES
+from prediction_data import ALERT_THRESHOLD, OUTCOMES, RAW_FILES
 from prediction_runtime import MAX_UPLOAD_MIB, MODEL_CONFIGS, ForecastError, raw_uploads, run_forecast
 
 
-ALERT_THRESHOLD = 0.50
 RESULT_STATE = "early_forecast_result"
 PAGE_STATE = "alerts_page"
+SELECTION_STATE = "alerts_selection_revision"
 PAGE_SIZE = 20
 PIPELINE_STAGES = (
     ("load", "Nạp dữ liệu"),
@@ -77,17 +79,24 @@ def test_metrics(result):
 
 def clear_forecast():
     st.session_state.pop(RESULT_STATE, None)
+    forget_forecast()
     reset_queue_page()
 
 
 def reset_queue_page():
     st.session_state[PAGE_STATE] = 1
+    reset_queue_selection()
 
 
-def forecast_setup():
+def reset_queue_selection():
+    st.session_state[SELECTION_STATE] = st.session_state.get(SELECTION_STATE, 0) + 1
+
+
+def forecast_setup(model_name=None):
     st.markdown("### Thông tin đầu vào")
-    model_name = st.radio("Mô hình dự báo", tuple(MODEL_CONFIGS), horizontal=True,
-                          key="early_forecast_model", on_change=clear_forecast)
+    if model_name is None:
+        model_name = st.radio("Mô hình dự báo", tuple(MODEL_CONFIGS), horizontal=True,
+                              key="early_forecast_model", on_change=clear_forecast)
     config = MODEL_CONFIGS[model_name]
     st.table(pd.DataFrame([
         ("Mức dự báo", "Từng lượt học (sinh viên × học phần × kỳ mở)"),
@@ -116,20 +125,35 @@ def pipeline_progress(slot, model_name, stage=None, *, failed=False):
     if stage is None:
         text = "Hoàn tất dự báo"
     elif failed:
-        text = f"Dừng ở bước {completed + 1}/{total} · {stages[completed][1]}"
+        text = f"Dừng ở bước {completed + 1} · {stages[completed][1]}"
     else:
-        text = f"Bước {completed + 1}/{total} · {stages[completed][1]}"
+        text = f"Đang thực hiện · {stages[completed][1]}"
 
     steps = []
     for index, (_, label) in enumerate(stages):
         state = "done" if index < completed else "pending"
         if index == completed:
             state = "failed" if failed else "active"
-        prefix = "✓ " if state == "done" else ""
-        steps.append(f'<span class="forecast-step {state}">{prefix}{escape(label)}</span>')
-    with slot.container():
-        st.progress(completed / total, text=text)
-        st.html('<div class="forecast-steps">' + "".join(steps) + '</div>')
+        marker = "✓" if state == "done" else "!" if state == "failed" else str(index + 1)
+        current = ' aria-current="step"' if state in ("active", "failed") else ""
+        steps.append(f"""
+          <li class="forecast-step {state}"{current}>
+            <span class="forecast-step-marker" aria-hidden="true">{marker}</span>
+            <span class="forecast-step-label">{escape(label)}</span>
+          </li>
+        """)
+    run_state = "failed" if failed else "complete" if stage is None else "running"
+    slot.html(f"""
+      <section class="forecast-run {run_state}" aria-label="Quy trình dự báo">
+        <div class="forecast-run-header" role="status">
+          <strong>{escape(text)}</strong>
+          <span>{completed}/{total} bước hoàn thành</span>
+        </div>
+        <progress class="forecast-run-progress" max="{total}" value="{completed}"
+                  aria-label="Số bước dự báo đã hoàn thành"></progress>
+        <ol class="forecast-steps">{''.join(steps)}</ol>
+      </section>
+    """)
 
 
 def upload():
@@ -139,7 +163,7 @@ def upload():
             {"max_upload_size": MAX_UPLOAD_MIB}
             if "max_upload_size" in signature(st.file_uploader).parameters else {}
         )
-        files = st.file_uploader("7 tệp CSV hoặc 1 tệp ZIP", type=["csv", "zip"],
+        files = st.file_uploader("Tải CSV hoặc ZIP", type=["csv", "zip"],
                                  accept_multiple_files=True, key="early_forecast_upload",
                                  on_change=clear_forecast, **upload_limit)
         try:
@@ -148,6 +172,15 @@ def upload():
             st.error(str(error))
             return None
         missing = [name for name in RAW_FILES if name not in tables] if archive is None else []
+        previous_result = st.session_state.get(RESULT_STATE)
+        if not files and previous_result is not None:
+            with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+                st.caption("Đang hiển thị kết quả dự báo gần nhất. Tải dữ liệu mới để chạy lại.", width="content")
+                st.button("Xóa kết quả", key="clear_saved_forecast", type="tertiary", on_click=clear_forecast)
+            st.divider()
+            forecast_setup(previous_result["model"])
+            pipeline_progress(st.empty(), previous_result["model"])
+            return previous_result
         if files and missing:
             st.caption("Còn thiếu " + ", ".join(missing) + ".")
         model_name = None
@@ -166,9 +199,11 @@ def upload():
                 pipeline_progress(progress_slot, model_name, stage)
 
             try:
-                st.session_state[RESULT_STATE] = run_forecast(
+                result = run_forecast(
                     tables, archive=archive, model_name=model_name, report_progress=update_progress,
                 )
+                st.session_state[RESULT_STATE] = result
+                remember_forecast(result)
             except (ForecastError, OSError) as error:
                 pipeline_progress(progress_slot, model_name, active_stage, failed=True)
                 st.error(str(error))
@@ -206,7 +241,7 @@ def plot(figure, key):
 def results_charts(scored):
     left, right = st.columns(2, gap="medium")
     with left, st.container(key="alerts_outcomes"):
-        st.markdown("#### Kết quả cuối kỳ được dự báo")
+        st.markdown("#### Dự báo kết quả cuối kỳ")
         plot(charts.predicted_outcomes(scored), "alerts_outcomes_plot")
     with right, st.container(key="alerts_distribution"):
         st.markdown("#### Nguy cơ không hoàn thành")
@@ -214,23 +249,21 @@ def results_charts(scored):
 
 
 def case_detail(case):
-    title = f"Chi tiết {case['case_code']} · {case['module']}"
-    with st.container(key="alerts_case_detail"):
-        st.html(f"<h4>{escape(title)}</h4>")
+    title = f"Chi tiết lượt học {case['case_code']} · Học phần {case['module']}"
+    st.dialog(title, width="large", on_dismiss=reset_queue_selection)(case_detail_content)(case)
+
+
+def case_detail_content(case):
+    with st.container(key="alerts_case_detail", gap="small"):
         features = case["features"]
-        left, right = st.columns(2)
+        left, right = st.columns(2, gap="medium")
         with left:
-            st.markdown("##### Kết quả mô hình")
             st.table(pd.DataFrame([
-                ("Kết quả cuối kỳ dự báo", OUTCOMES[case["label"]]),
+                ("Kết quả dự báo cuối kỳ", OUTCOMES[case["label"]]),
                 ("Nguy cơ không hoàn thành", percent_text(case["risk"])),
                 (f"Mức ưu tiên (ngưỡng {ALERT_THRESHOLD:.0%})", priority_label(case)),
             ], columns=["Chỉ số", "Kết quả"]), hide_index=True)
-            with st.container(key="alerts_probability_panel", border=True):
-                st.markdown("##### Xác suất của từng kết quả")
-                plot(charts.outcome_probabilities(case["probabilities"]), "alerts_case_probabilities")
         with right:
-            st.markdown("##### Dữ liệu học tập đã ghi nhận")
             observed = [
                 ("Bài đến hạn", features["n_assessments_due_by_day27"]),
                 ("Bài đến hạn còn thiếu", features["n_missed_due_by_day27"]),
@@ -239,40 +272,65 @@ def case_detail(case):
             st.table(pd.DataFrame([
                 (label, count_text(value) if value is not None else "Chưa ghi nhận")
                 for label, value in observed
-            ], columns=["Chỉ số", "Giá trị"]), hide_index=True)
-            with st.container(key="alerts_clicks_panel", border=True):
-                st.markdown("##### Lượt nhấp theo tuần")
-                plot(charts.weekly_clicks(features), "alerts_case_clicks")
+            ], columns=["Dữ liệu học tập đến hết ngày 27", "Giá trị"]), hide_index=True)
+        left, right = st.columns(2, gap="medium")
+        with left, st.container(key="alerts_probability_panel", height="stretch"):
+            st.markdown("##### Xác suất của từng kết quả")
+            plot(charts.outcome_probabilities(case["probabilities"]), "alerts_case_probabilities")
+        with right, st.container(key="alerts_clicks_panel", height="stretch"):
+            st.markdown("##### Lượt nhấp theo tuần")
+            plot(charts.weekly_clicks(features), "alerts_case_clicks")
 
 
 def move_queue_page(step):
     st.session_state[PAGE_STATE] += step
+    reset_queue_selection()
 
 
 def page_navigation(page, last_page, start, stop, total):
-    summary, previous, current, following = st.columns([3, 1, 0.9, 1], vertical_alignment="center")
-    with summary:
-        st.caption(f"{count_text(start + 1)}–{count_text(stop)} / {count_text(total)} lượt · Trang {page}/{last_page}")
-    with previous:
-        st.button("‹ Trước", key="alerts_prev_page", disabled=page == 1,
-                  on_click=move_queue_page, args=(-1,), width="stretch")
-    with current:
-        st.number_input("Trang", min_value=1, max_value=last_page, step=1, key=PAGE_STATE,
-                        disabled=last_page == 1, label_visibility="collapsed")
-    with following:
-        st.button("Sau ›", key="alerts_next_page", disabled=page == last_page,
-                  on_click=move_queue_page, args=(1,), width="stretch")
+    with st.container(key="alerts_queue_navigation", horizontal=True, horizontal_alignment="distribute",
+                      vertical_alignment="center", gap="small"):
+        st.caption(f"**{count_text(start + 1)}–{count_text(stop)} / {count_text(total)} lượt**"
+                   " · Tick ô đầu hàng để xem chi tiết.", width="content")
+        with st.container(key="alerts_queue_pager", horizontal=True, width="content",
+                          vertical_alignment="center", gap="small"):
+            st.button("‹", key="alerts_prev_page", help="Trang trước", disabled=page == 1,
+                      on_click=move_queue_page, args=(-1,), width=38)
+            st.caption("Trang", width="content")
+            st.number_input("Trang", min_value=1, max_value=last_page, step=1, key=PAGE_STATE,
+                            disabled=last_page == 1, label_visibility="collapsed", width=74,
+                            on_change=reset_queue_selection)
+            st.caption(f"/ {count_text(last_page)}", width="content")
+            st.button("›", key="alerts_next_page", help="Trang sau", disabled=page == last_page,
+                      on_click=move_queue_page, args=(1,), width=38)
+
+
+def searchable_text(value):
+    return "".join(char for char in normalize("NFD", value.casefold()) if not combining(char)).replace("đ", "d")
 
 
 def queue(scored):
     with st.container(key="alerts_queue"):
-        st.markdown("#### Danh sách lượt học")
-        only_priority = st.toggle("Chỉ hiện lượt cần hỗ trợ", value=True, key="alerts_only_priority",
-                                  on_change=reset_queue_page)
-        rows = sorted((row for row in scored if row["priority"] or not only_priority),
+        with st.container(key="alerts_queue_toolbar", horizontal=True, horizontal_alignment="distribute",
+                          vertical_alignment="center", gap="small"):
+            st.markdown("#### Danh sách lượt học", width="content")
+            with st.container(key="alerts_queue_controls", horizontal=True, width="content",
+                              vertical_alignment="center", gap="small"):
+                query = st.text_input("Tìm kiếm lượt học", placeholder="Mã lượt học, học phần, kết quả…",
+                                      icon=":material/search:", label_visibility="collapsed", width=330,
+                                      key="alerts_search", on_change=reset_queue_page).strip()
+                only_priority = st.toggle("Chỉ lượt cần hỗ trợ", value=True, key="alerts_only_priority",
+                                          on_change=reset_queue_page)
+        rows = [row for row in scored if row["priority"] or not only_priority]
+        if query:
+            search = searchable_text(query)
+            rows = [row for row in rows if search in searchable_text(" ".join((
+                row["case_code"], row["module"], OUTCOMES[row["label"]], priority_label(row),
+            )))]
+        rows = sorted(rows,
                       key=lambda row: (-row["risk"], row["case_id"]))
         if not rows:
-            st.info("Chưa có lượt cần ưu tiên trong phạm vi đã chọn.")
+            st.info("Không tìm thấy lượt học phù hợp." if query else "Chưa có lượt cần ưu tiên trong phạm vi đã chọn.")
             return
         last_page = (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE
         page = min(max(st.session_state.get(PAGE_STATE, 1), 1), last_page)
@@ -290,10 +348,10 @@ def queue(scored):
             "Điểm nguy cơ": row["risk"], "Mức ưu tiên": priority_label(row),
         } for row in page_rows]
         page_id = blake2s("|".join(row["case_id"] for row in page_rows).encode(), digest_size=8).hexdigest()
-        st.caption("Bấm vào một ô của lượt học để xem chi tiết.")
+        revision = st.session_state.get(SELECTION_STATE, 0)
         event = st.dataframe(
             pd.DataFrame(entries), hide_index=True, width="stretch", height="content", row_height=35,
-            key=f"alerts_cases_{page_id}", on_select="rerun", selection_mode="single-cell",
+            key=f"alerts_cases_{page_id}_{revision}", on_select="rerun", selection_mode="single-row",
             column_config={
                 "Xác suất không đạt": st.column_config.NumberColumn(format="percent"),
                 "Xác suất rút học phần": st.column_config.NumberColumn(format="percent"),
@@ -301,10 +359,9 @@ def queue(scored):
                                                               help="Tổng hai xác suất rủi ro."),
             },
         )
-        if event.selection.cells:
-            position, _ = event.selection.cells[0]
-            if 0 <= position < len(page_rows):
-                case_detail(page_rows[position])
+        selected = event.selection.rows
+        if selected and 0 <= selected[0] < len(page_rows):
+            case_detail(page_rows[selected[0]])
 
 
 def render():
@@ -316,6 +373,15 @@ def render():
         </div>
       </header>
     """)
+    if not browser_ready():
+        st.caption("Đang khôi phục phiên dự báo…")
+        return
+    if RESULT_STATE not in st.session_state:
+        previous_result = recover_forecast()
+        if previous_result is not None and previous_result.get("model") in MODEL_CONFIGS:
+            st.session_state[RESULT_STATE] = previous_result
+    else:
+        remember_forecast(st.session_state[RESULT_STATE])
     result = upload()
     if result is None:
         return

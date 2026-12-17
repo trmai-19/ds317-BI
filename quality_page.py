@@ -61,7 +61,7 @@ def score_cards(rows):
         elif not (row.get("before_rules_defined") or row.get("after_rules_defined")):
             change = "Chưa có quy tắc chính cho phạm vi này"
         elif row.get("comparison_state") == "different_measured_rule_sets":
-            change = "Hai phía khác tập quy tắc có điểm"
+            change = "Tập quy tắc được đo khác nhau trước và sau làm sạch"
         else:
             change = "Chưa đủ căn cứ để đo hoặc đối chiếu"
         coverages = (row.get("before_coverage"), row.get("after_coverage"))
@@ -112,7 +112,7 @@ def visualizations(scores, rules, period_scores, table, period):
         measured_rules = [row for row in rules if row["main"] and row["after_eligible"]
                           and row["after_violations"] is not None]
         empty_message = ("Các quy tắc chính đã đo trong phạm vi này đều đạt." if measured_rules
-                         else "Chưa có quy tắc chính đo được trong phạm vi này.")
+                         else "Chưa đo được quy tắc chính trong phạm vi này.")
         plot("dq_remaining_violations", charts.remaining_violations(measured_rules), empty_message)
 
     with st.container(key="dq_trend_plot"):
@@ -123,7 +123,7 @@ def visualizations(scores, rules, period_scores, table, period):
         options = tuple(dimension for dimension in order if dimension in measured)
         with st.container(key="chart_head_dq_trend_dimension", horizontal=True, vertical_alignment="top"):
             st.html(chart_heading("Diễn biến qua các kỳ mở",
-                                  "Giữ các kỳ có mã thời gian để đối chiếu. Điểm lớn hơn đánh dấu kỳ đang chọn."))
+                                  "So sánh điểm theo kỳ mở. Dấu lớn hơn chỉ kỳ đang chọn."))
             if options:
                 if st.session_state.get("dq_trend_dimension", options[0]) not in options:
                     st.session_state["dq_trend_dimension"] = options[0]
@@ -144,7 +144,6 @@ def render():
           <h1>Chất lượng dữ liệu</h1>
           <p>Đối chiếu điểm, độ phủ và vi phạm trước và sau khi làm sạch OULAD.</p>
         </div>
-        <div class="overview-dataset"><strong>OULAD</strong><span>7 bảng nguồn · 6 khía cạnh</span></div>
       </header>
     """)
     try:

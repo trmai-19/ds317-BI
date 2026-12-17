@@ -7,8 +7,9 @@
   --bi-blue-deep: #425DAE;
   --bi-ink: #25203A;
   --bi-muted: #554C70;
-  --bi-border: #D7D1F0;
+  --bi-border: #C8BCE8;
   --bi-divider: #E7E5F6;
+  --bi-table-header: #E0D8F9;
   --bi-panel: rgba(255, 255, 255, .84);
   --bi-card: rgba(255, 255, 255, .94);
 }
@@ -23,6 +24,17 @@
 [data-testid="stHeader"] { background: rgba(245, 245, 254, .94); }
 [data-testid="stSidebar"] { background: #EFEBFC; border-inline-end: 1px solid var(--bi-border); }
 [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-block-start: 1.25rem; }
+[data-testid="stTable"] {
+  border: 1px solid var(--bi-border);
+  border-radius: .6rem;
+  overflow: auto;
+}
+[data-testid="stTable"] thead th {
+  background-color: var(--bi-table-header);
+  color: var(--bi-violet-deep);
+  font-weight: 700;
+  border-bottom: 1px solid var(--bi-border);
+}
 .sidebar-brand {
   color: var(--bi-violet-deep);
   font-size: 1.6rem;
@@ -58,13 +70,6 @@
   margin: 0;
 }
 .overview-hero p { margin: .7rem 0 0; color: #F1EDFE; font-size: 1rem; }
-.overview-dataset {
-  border-inline-start: 1px solid rgba(185, 224, 255, .58);
-  padding-inline-start: 1.1rem;
-  min-width: max-content;
-}
-.overview-dataset strong { display: block; color: #F3F0FF; font-size: 1rem; letter-spacing: .07em; }
-.overview-dataset span { display: block; margin-top: .2rem; color: #F1EDFE; font-size: .85rem; }
 .overview-kpi-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -154,9 +159,6 @@
 @media (max-width: 620px) {
   [data-testid="stMainBlockContainer"] { padding-top: 2.2rem; }
   .overview-hero { align-items: start; flex-direction: column; gap: .85rem; }
-  .overview-dataset { border-inline-start: 0; padding-inline-start: 0; }
-  .overview-dataset strong, .overview-dataset span { display: inline; font-size: .8rem; }
-  .overview-dataset span { margin-left: .65rem; }
   .overview-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .overview-kpi-primary { order: -1; grid-column: span 2; }
   .overview-kpi { min-height: 95px; padding: .75rem; }

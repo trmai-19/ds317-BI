@@ -8,6 +8,8 @@ linkColor = "#6C4AB6"
 blueColor = "#8D9EFF"
 blueBackgroundColor = "#E3F3FF"
 blueTextColor = "#425DAE"
+dataframeHeaderBackgroundColor = "#E0D8F9"
+dataframeBorderColor = "#C8BCE8"
 font = "sans serif"
 
 [server]

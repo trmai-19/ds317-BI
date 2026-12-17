@@ -5,6 +5,7 @@ from html import escape
 import streamlit as st
 
 import charts
+import error_analysis_page
 import model_evaluation
 import prediction_page
 import quality_page
@@ -82,14 +83,14 @@ def card(label, value, caption, tone=""):
 
 def show_kpis(metrics):
     total = metrics["n"]
-    cards = [card("Lượt học", count_text(total), f"{count_text(metrics['students'])} sinh viên duy nhất")]
+    cards = [card("Lượt học", count_text(total), f"{count_text(metrics['students'])} sinh viên")]
     for label, key, tone in (
         ("Không hoàn thành", "non_completion", "overview-kpi-primary"),
-        ("Tỷ lệ Fail", "fail", "overview-kpi-fail"),
-        ("Tỷ lệ Withdrawn", "withdrawn", "overview-kpi-withdrawn"),
+        ("Tỷ lệ không đạt", "fail", "overview-kpi-fail"),
+        ("Tỷ lệ rút học phần", "withdrawn", "overview-kpi-withdrawn"),
     ):
         cards.append(card(label, percent_text(rate(metrics[key], total)),
-                          f"{count_text(metrics[key])} / {count_text(total)} lượt" if total else "Mẫu số bằng 0", tone))
+                          f"{count_text(metrics[key])} / {count_text(total)} lượt" if total else "Không có lượt học", tone))
     active, eligible = metrics["week_active"], metrics["week_eligible"]
     cards.append(card("Tương tác tuần đầu", percent_text(rate(active, eligible)),
                       f"{count_text(active)} / {count_text(eligible)} lượt đủ điều kiện"
@@ -120,7 +121,7 @@ def show_outcomes(report, periods):
             labels = {"Học vấn": EDUCATION_LABELS, "Nhóm tuổi": AGE_LABELS, "Vùng": REGION_LABELS}.get(group, {})
             rows = [{**row, "label": labels.get(row["label"], row["label"])} for row in report["grouped"][group]]
             heading.html(charts.chart_heading("Không hoàn thành theo nhóm",
-                                              "Fail và Withdrawn trên tổng lượt có kết quả của từng nhóm."))
+                                              "Tỷ lệ không đạt và rút học phần trong từng nhóm."))
             show_chart("module_outcomes", charts.by_group(rows) if rows else None)
         with right, st.container(key="period_outcomes"):
             mode, heading = chart_header("Phạm vi thời gian",
@@ -130,7 +131,7 @@ def show_outcomes(report, periods):
                 caption = "Cột là số lượt học (trái). Đường là tỷ lệ không hoàn thành (phải)."
                 figure = charts.by_period(rows, periods) if rows else None
             else:
-                caption = "Ngày tính từ lúc bắt đầu kỳ. Nhóm rút học lấy từ nhãn Withdrawn."
+                caption = "Số ngày tính từ đầu kỳ học. Rút học phần theo nhãn Withdrawn."
                 figure = charts.by_relative_time(report["timing"]) if report["metrics"]["n"] else None
             heading.html(charts.chart_heading("Diễn biến theo thời gian", caption))
             show_chart("period_outcomes", figure)
@@ -150,11 +151,11 @@ def show_behaviors(report):
             mode, heading = chart_header("Độ đo bài nộp", ("Tỷ lệ nộp đúng hạn", "Khối lượng bài nộp"),
                                          "submission_measure")
             if mode == "Tỷ lệ nộp đúng hạn":
-                caption = "Tính trên bài có ngày nộp và hạn nộp, bỏ kết quả chuyển kỳ."
+                caption = "Tính trên bài có ngày nộp và hạn nộp, loại trừ bài được chuyển điểm."
                 rows = [row for row in report["submissions"] if row["n"] > 0]
                 figure = charts.by_deadline(rows) if rows else None
             else:
-                caption = "Số bài TMA, CMA và bài thi đã nộp, bỏ kết quả chuyển kỳ."
+                caption = "Số bài TMA, CMA và bài thi đã nộp, loại trừ bài được chuyển điểm."
                 rows = [row for row in report["submissions"] if row["tma"] + row["cma"] + row["exam"] > 0]
                 figure = charts.by_submission_type(rows) if rows else None
             heading.html(charts.chart_heading("Hành vi nộp bài theo kết quả", caption))
@@ -168,7 +169,6 @@ def render_overview():
           <h1>Tổng quan</h1>
           <p>Kết quả học phần, tương tác trên môi trường học trực tuyến và hành vi nộp bài.</p>
         </div>
-        <div class="overview-dataset"><strong>OULAD</strong><span>Dữ liệu lịch sử 2013–2014</span></div>
       </header>
     """)
 
@@ -199,7 +199,8 @@ def main():
     quality = st.Page(quality_page.render, title="Chất lượng dữ liệu", url_path="cldl")
     evaluation = st.Page(model_evaluation.render, title="Đánh giá mô hình", url_path="danh-gia-mo-hinh")
     predictions = st.Page(prediction_page.render, title="Demo", url_path="du-doan")
-    pages = (overview, quality, evaluation, predictions)
+    errors = st.Page(error_analysis_page.render, title="Sai sót & hạn chế", url_path="sai-sot-han-che")
+    pages = (overview, quality, evaluation, predictions, errors)
     active_page = st.navigation(pages, position="hidden")
     with st.sidebar:
         st.html('<div class="sidebar-brand">DS317</div>')

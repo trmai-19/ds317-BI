@@ -24,6 +24,17 @@ HEATMAP_SCALE = [
     [1, "#332064"],
 ]
 
+FEATURE_HEATMAP_SCALE = [
+    [0, "#F1F8FF"],
+    [.46, "#D7ECFF"],
+    [.62, charts.BLUE_LIGHT],
+    [.72, "#A5C0FB"],
+    [.81, charts.PERIWINKLE],
+    [.90, "#9E86E5"],
+    [1, charts.FAIL],
+]
+PERFORMANCE_CHART_HEIGHT = 380
+
 
 def heatmap_colorbar(title, tickformat, **options):
     return {
@@ -35,8 +46,8 @@ def heatmap_colorbar(title, tickformat, **options):
     }
 
 
-def cell_text_color(position):
-    rgb = unlabel_rgb(sample_colorscale(HEATMAP_SCALE, [position])[0])
+def cell_text_color(position, colorscale):
+    rgb = unlabel_rgb(sample_colorscale(colorscale, [position])[0])
     channels = [channel / 255 for channel in rgb]
     linear = [channel / 12.92 if channel <= .04045 else ((channel + .055) / 1.055) ** 2.4
               for channel in channels]
@@ -44,7 +55,7 @@ def cell_text_color(position):
     return "#FFFFFF" if luminance < .18 else "#111111"
 
 
-def heatmap_annotations(chart, x, y, values, labels, lower, upper, *, size=11):
+def heatmap_annotations(chart, x, y, values, labels, lower, upper, *, size=11, colorscale=HEATMAP_SCALE):
     for y_label, row, texts in zip(y, values, labels, strict=True):
         for x_label, value, text in zip(x, row, texts, strict=True):
             if not text:
@@ -52,7 +63,7 @@ def heatmap_annotations(chart, x, y, values, labels, lower, upper, *, size=11):
             color = charts.MUTED
             if value is not None:
                 position = min(1, max(0, (float(value) - lower) / (upper - lower)))
-                color = cell_text_color(position)
+                color = cell_text_color(position, colorscale)
             chart.add_annotation(x=x_label, y=y_label, text=text, showarrow=False,
                                  font={"size": size, "color": color})
 
@@ -61,7 +72,7 @@ def wrapped_label(label):
     return "<br>".join(escape(line) for line in wrap(label, width=31, max_lines=2, placeholder="…"))
 
 
-def ranking(rows, label, selected_model, *, percent=True):
+def ranking(rows, label, selected_model, *, percent=True, height=355):
     ordered = sorted(rows, key=lambda row: row[1], reverse=True)
     models, values = zip(*ordered, strict=True)
     colors = charts.FAIL if selected_model is None else [
@@ -72,7 +83,7 @@ def ranking(rows, label, selected_model, *, percent=True):
                   text=[percent_text(value) if percent else f"{value:.4f}" for value in values],
                   marker_color=colors,
                   hovertemplate="%{y}<br>" + label + " %{text}<extra></extra>")
-    chart.update_layout(height=355, margin={"r": 43})
+    chart.update_layout(height=height, margin={"r": 43})
     chart.update_xaxes(tickformat=".0%" if percent else ".2f", rangemode="tozero",
                        showline=False, title_text=label)
     chart.update_yaxes(autorange="reversed", showgrid=False, tickmode="array", tickvals=models,
@@ -94,14 +105,14 @@ def feature_heatmap(scores, strategy, split):
     text = [[percent_text(value) if value is not None else "" for value in row] for row in rows]
     chart = charts.figure()
     chart.add_heatmap(x=x, y=y, z=rows, zmin=lower, zmax=upper,
-                      text=text, xgap=1, ygap=1,
-                      colorscale=HEATMAP_SCALE, showscale=True, hoverongaps=False,
+                      text=text, xgap=3, ygap=3,
+                      colorscale=FEATURE_HEATMAP_SCALE, showscale=True, hoverongaps=False,
                       colorbar=heatmap_colorbar("Macro-F1", ".0%"),
                       hovertemplate="%{y} · %{x}<br>Macro-F1 %{text}<extra></extra>")
-    heatmap_annotations(chart, x, y, rows, text, lower, upper)
-    chart.update_layout(height=380, margin={"t": 28, "r": 90})
+    heatmap_annotations(chart, x, y, rows, text, lower, upper, colorscale=FEATURE_HEATMAP_SCALE)
+    chart.update_layout(height=PERFORMANCE_CHART_HEIGHT, margin={"l": 24, "t": 24, "r": 90, "b": 9})
     chart.update_xaxes(side="top", showgrid=False)
-    chart.update_yaxes(autorange="reversed", showgrid=False)
+    chart.update_yaxes(autorange="reversed", showgrid=False, ticklabelstandoff=6)
     return chart
 
 
@@ -121,12 +132,12 @@ def confusion_heatmap(matrix, *, normalized):
                       zmin=0, zmax=upper, colorscale=HEATMAP_SCALE,
                       text=text, xgap=1, ygap=1,
                       customdata=hover, showscale=True, hoverongaps=False, colorbar=colorbar,
-                      hovertemplate="Thật %{y}<br>Dự báo %{x}<br>%{customdata[0]} lượt · %{customdata[1]} theo hàng<extra></extra>")
+                      hovertemplate="Thực tế %{y}<br>Dự báo %{x}<br>%{customdata[0]} lượt · %{customdata[1]} theo hàng<extra></extra>")
     heatmap_annotations(chart, CLASSES, CLASSES, values, text, 0, upper, size=12)
-    chart.update_layout(height=350, margin={"t": 28, "r": 100, "b": 20})
-    chart.update_xaxes(title_text="Nhãn dự báo", showgrid=False, constrain="domain")
-    chart.update_yaxes(title_text="Nhãn thật", autorange="reversed", showgrid=False,
-                       scaleanchor="x", scaleratio=1, constrain="domain")
+    chart.update_layout(height=350, margin={"t": 20, "r": 125, "b": 28})
+    chart.update_xaxes(title_text="Nhãn dự báo", showgrid=False, constrain="domain", constraintoward="right")
+    chart.update_yaxes(title_text="Nhãn thực tế", autorange="reversed", showgrid=False,
+                       scaleanchor="x", scaleratio=1, constrain="domain", ticklabelstandoff=8)
     return chart
 
 
@@ -136,7 +147,7 @@ def class_comparison(rows):
                               ("f1", "F1", charts.WITHDRAWN)):
         chart.add_bar(name=label, x=CLASSES, y=[row[key] for row in rows], marker_color=color,
                       customdata=[[percent_text(row[key]), count_text(row["support"])] for row in rows],
-                      hovertemplate=label + " %{customdata[0]}<br>%{x} · Support %{customdata[1]} lượt<extra></extra>")
+                      hovertemplate=label + " %{customdata[0]}<br>%{x} · %{customdata[1]} lượt thực tế<extra></extra>")
     chart.update_layout(barmode="group", height=350)
     chart.update_xaxes(showgrid=False)
     chart.update_yaxes(tickformat=".0%", range=[0, 1])
@@ -209,9 +220,9 @@ def shap_class_heatmap(results, ranked_features):
         hovertemplate="%{customdata} · %{x}<br>Trung bình |SHAP| %{z:.4g}<extra></extra>",
     )
     heatmap_annotations(chart, CLASSES, names, values, text, 0, upper, size=10)
-    chart.update_layout(height=355, margin={"t": 28, "r": 78})
+    chart.update_layout(height=355, margin={"t": 24, "r": 78, "b": 9})
     chart.update_xaxes(side="top", showgrid=False)
-    chart.update_yaxes(autorange="reversed", showgrid=False, tickmode="array", tickvals=names,
+    chart.update_yaxes(autorange="reversed", showgrid=False, ticklabelstandoff=6, tickmode="array", tickvals=names,
                        ticktext=[wrapped_label(feature_label(name)) for name in names])
     return chart
 

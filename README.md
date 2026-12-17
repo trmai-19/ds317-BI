@@ -1,6 +1,6 @@
 # OULAD BI
 
-Menu **DS317** bên trái có bốn tab. **Tổng quan** mô tả kết quả học tập lịch sử OULAD 2013–2014 từ một bảng lượt học và năm bảng chiều. **Chất lượng dữ liệu** so sánh điểm trước và sau làm sạch trên sáu khía cạnh, xếp hạng vi phạm còn lại và theo dõi xu hướng qua các kỳ mở. **Đánh giá mô hình** có các tab hiệu năng, tổng hợp toàn bộ thực nghiệm và giải thích bằng SHAP. **Demo** mở trang Dự báo sớm & hỗ trợ học tập, tạo đặc trưng từ bảy CSV OULAD gốc, chạy ANN-LSTM hoặc LightGBM theo lựa chọn và đưa ra danh sách lượt cần cố vấn rà soát. Xem [thiết kế trang CLDL](thiet_ke_trang_chat_luong_du_lieu.md).
+Menu **DS317** bên trái có năm tab. **Tổng quan** mô tả kết quả học tập lịch sử OULAD 2013–2014 từ một bảng lượt học và năm bảng chiều. **Chất lượng dữ liệu** so sánh điểm trước và sau làm sạch trên sáu khía cạnh, xếp hạng vi phạm còn lại và theo dõi xu hướng qua các kỳ mở. **Đánh giá mô hình** có các tab hiệu năng, tổng hợp toàn bộ thực nghiệm và giải thích bằng SHAP. **Demo** mở trang Dự báo sớm & hỗ trợ học tập, tạo đặc trưng từ bảy CSV OULAD gốc, chạy ANN-LSTM hoặc LightGBM theo lựa chọn và đưa ra danh sách lượt cần cố vấn rà soát. **Sai sót & hạn chế** đối chiếu 9.213 lượt Test của hai mô hình với nhãn thực tế và đánh giá khả năng ưu tiên hỗ trợ. Xem [thiết kế trang CLDL](thiet_ke_trang_chat_luong_du_lieu.md).
 
 ## Chạy trên máy
 
@@ -22,8 +22,13 @@ python -m venv .venv
 | CLDL | Các CSV kết quả đo và đối chiếu trong `data/quality/`. |
 | Đánh giá mô hình | 288 dòng điểm Dev/Test, 282 ma trận nhầm lẫn và các tệp SHAP đã xuất trong `data/model_evaluation/`. |
 | Demo | Mã và artifact đã huấn luyện trong `ann_lstm/` và `lgbm/`, chỉ số Test trong `data/model_evaluation/`. Người dùng tải dữ liệu gốc lên qua giao diện. |
+| Sai sót & hạn chế | `data/predictions/test_predictions.csv`, `lightgbm_test_predictions.csv`, `error_profile_features.csv` và các SHAP đã xuất trong `data/model_evaluation/shap/`. |
 
 Bản deploy dùng các tệp đóng gói trong `data/` cho các trang thống kê. SHAP trên tập Test có cho LR, DT, LSVC, LGBM, RF, TabM, ANN-LSTM và EDuHINet.
+
+### Nguồn phân tích sai sót
+
+Trang Sai sót & hạn chế sử dụng kết quả Test F2-GP/S1, seed 42 của ANN-LSTM và LightGBM trong `BAN_GIAO_DL` và `BAN_GIAO_ML`. Hai tệp dự báo gốc có mã SHA-256 trùng `completion.json` của lần thực nghiệm chính thức. Tệp `error_profile_features.csv` trích các cột học tập từ ba tệp F2-GP Train, Dev, Test của `BAN_GIAO_DATA_RETRAIN_TEST`; khóa lượt học dùng mã băm giống các bản SHAP. Trang kiểm tra toàn vẹn nội dung với ký tự xuống dòng LF, đối chiếu ma trận nhầm lẫn, Accuracy, Macro-F1, khóa và nhãn thực tế, đồng thời xác thực tổng SHAP và đầu ra từng ca với xác suất Test. SHAP chỉ hiển thị cho lượt đã được giải thích trong bộ xuất chính thức. PSI dùng Train + Dev làm tham chiếu, so với Test, và khoảng tin cậy Macro-F1 được ước lượng bằng bootstrap 1.000 lần theo sinh viên trên dự báo đã lưu. Các biểu đồ đọc bộ dữ liệu đã đóng gói và không khởi chạy mô hình.
 
 ## Tạo lại dữ liệu
 

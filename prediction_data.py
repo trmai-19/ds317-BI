@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PREDICTIONS_FILE = ROOT / "data" / "predictions" / "test_predictions.csv"
+ALERT_THRESHOLD = 0.50
 KEY_FIELDS = ("code_module", "code_presentation", "id_student")
 RAW_FILES = ("courses.csv", "studentInfo.csv", "studentRegistration.csv", "vle.csv",
              "studentVle.csv", "assessments.csv", "studentAssessment.csv")

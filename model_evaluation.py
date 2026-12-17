@@ -56,7 +56,8 @@ def score_comparison(scores, model, feature, strategy, split):
                   if controls else "macro_f1")
     rows = [(model_label(name), row[metric]) for name, row in compared.items() if row.get(metric) is not None]
     if rows:
-        plot(charts.ranking(rows, METRICS[metric], model_label(model), percent=metric != "mcc"), "eval_rank")
+        plot(charts.ranking(rows, METRICS[metric], model_label(model), percent=metric != "mcc",
+                            height=charts.PERFORMANCE_CHART_HEIGHT), "eval_rank")
     else:
         st.info("Chưa có điểm cho cấu hình đang chọn.")
 
@@ -104,8 +105,8 @@ def experiment_summary_tab():
         "dev_average": "Macro-F1 trung bình · Hiệu chỉnh (18 cấu hình)",
         "test_average": "Macro-F1 trung bình · Kiểm tra (18 cấu hình)",
         "test_s1_average": "Macro-F1 trung bình · Kiểm tra (S1)",
-        "peak_macro_f1": "Macro-F1 tại đỉnh",
-        "peak_risk_recall": "Risk Recall tại đỉnh",
+        "peak_macro_f1": "Macro-F1 cao nhất",
+        "peak_risk_recall": "Risk Recall tại cấu hình tốt nhất",
         "peak_configuration": "Cấu hình tốt nhất trên tập kiểm tra",
     }
     balance_labels = {
@@ -164,12 +165,12 @@ def model_detail(scores, report, model, feature, strategy, split):
             st.info(missing_matrix)
         else:
             with st.container(key="chart_head_eval_matrix", horizontal=True, vertical_alignment="top"):
-                st.html(chart_heading("Ma trận nhầm lẫn", "Hàng là nhãn thật. Cột là nhãn dự báo."))
+                st.html(chart_heading("Ma trận nhầm lẫn", "Hàng là nhãn thực tế. Cột là nhãn dự báo."))
                 display = st.selectbox("Đơn vị ma trận", ("Số lượt", "% theo hàng"),
                                        label_visibility="collapsed", key="eval_matrix_units", width=145)
             plot(charts.confusion_heatmap(matrix, normalized=display == "% theo hàng"), "eval_confusion")
     with right, st.container(key="eval_classes"):
-        st.html(chart_heading("Hiệu năng theo từng lớp", "Di chuột để xem số lượt thật của từng lớp."))
+        st.html(chart_heading("Hiệu năng theo từng lớp", "Di chuột để xem số lượt thực tế của từng lớp."))
         plot(charts.class_comparison(class_scores), "eval_class_scores")
 
 
@@ -188,9 +189,9 @@ def performance_tab():
         with model_slot:
             model = model_picker("eval_model")
     left, right = st.columns(2, gap="medium")
-    with left, st.container(key="eval_ranking"):
+    with left, st.container(key="eval_ranking", height="stretch"):
         score_comparison(scores, model, feature, strategy, split)
-    with right, st.container(key="eval_heatmap"):
+    with right, st.container(key="eval_heatmap", height="stretch"):
         st.html(chart_heading("Macro-F1 theo bộ đặc trưng",
                               f"{SPLITS[split]} · {STRATEGIES[strategy]} · Thang màu chung cho mọi cấu hình"))
         fig = charts.feature_heatmap(scores, strategy, split)
@@ -250,7 +251,7 @@ def shap_tab():
     feature, strategy, test_score = config or preferred
     dev_score = scores.get((model, feature, strategy, "dev"), {}).get("macro_f1")
     for slot, title, value in (
-        (config_slot, "Tập F/S", f"{FEATURES[feature]} / {strategy}"),
+        (config_slot, "Cấu hình F/S", f"{FEATURES[feature]} / {strategy}"),
         (test_slot, "Macro-F1 Test", score_text(test_score)),
         (dev_slot, "Macro-F1 Dev", score_text(dev_score)),
     ):
@@ -273,7 +274,6 @@ def render():
           <h1>Đánh giá mô hình</h1>
           <p>Dự báo kết quả của một lượt học vào đầu ngày 28 từ dữ liệu quan sát đến hết ngày 27.</p>
         </div>
-        <div class="overview-dataset"><strong>144 cấu hình</strong><span>8 mô hình · 4 lớp kết quả</span></div>
       </header>
     """)
     performance, summary, shap = st.tabs(("Hiệu năng & so sánh thực nghiệm", "Tổng hợp toàn bộ thực nghiệm",
