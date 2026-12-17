@@ -7,14 +7,19 @@ from plotly.subplots import make_subplots
 
 from overview import count_text, percent_text, rate
 
-FAIL = "#b94c75"
-WITHDRAWN = "#eca6bb"
-COMPLETE = "#47ad91"
-JADE_LIGHT = "#9bdccc"
-INK = "#24463c"
-MUTED = "#506c64"
-GRID = "#e5f0eb"
-OUTCOMES = {"Distinction": "#24866f", "Pass": COMPLETE, "Fail": FAIL, "Withdrawn": WITHDRAWN}
+FAIL = "#6C4AB6"
+WITHDRAWN = "#8D72E1"
+VIOLET_DEEP = "#40287E"
+LAVENDER_LIGHT = "#C5B9F4"
+PERIWINKLE = "#8D9EFF"
+BLUE_LIGHT = "#B9E0FF"
+BLUE_DEEP = "#425DAE"
+COMPLETE = PERIWINKLE
+REFERENCE = "#746E8C"
+INK = "#25203A"
+MUTED = "#554C70"
+GRID = "#E7E5F6"
+OUTCOMES = {"Distinction": BLUE_DEEP, "Pass": COMPLETE, "Fail": FAIL, "Withdrawn": WITHDRAWN}
 
 
 def chart_heading(title, caption):
@@ -32,7 +37,7 @@ def figure(legend=False, secondary_axis=False):
         showlegend=legend,
         legend={"orientation": "h", "yanchor": "top", "y": -0.15, "x": 0,
                 "font": {"size": 11}, "traceorder": "normal"},
-        hoverlabel={"bgcolor": "#fcfffd", "bordercolor": "#cfe8dd", "font_color": INK},
+        hoverlabel={"bgcolor": "#F5F5FE", "bordercolor": "#D7D1F0", "font_color": INK},
     )
     chart.update_xaxes(automargin=True, zeroline=False, gridcolor=GRID, ticks="")
     chart.update_yaxes(automargin=True, zeroline=False, gridcolor=GRID, ticks="")
@@ -73,7 +78,7 @@ def by_period(rows, periods):
     values = [rate(row["non_completion"], row["n"]) if row else None for row in points]
     chart.add_bar(
         name="Lượt học", x=periods, y=[row["n"] if row else None for row in points],
-        marker_color=JADE_LIGHT, width=0.52,
+        marker_color=PERIWINKLE, width=0.52,
         customdata=[([count_text(row["n"]), row["modules"], f"{row['min_days']}–{row['max_days']}"]
                      if row else ["", "", ""]) for row in points],
         hovertemplate="<b>%{x}</b><br>%{customdata[0]} lượt · %{customdata[1]} học phần"
@@ -83,7 +88,7 @@ def by_period(rows, periods):
     chart.add_scatter(
         name="Tỷ lệ không hoàn thành", x=periods, y=values, mode="lines+markers+text", textposition="top center",
         text=[percent_text(value) if value is not None else "" for value in values],
-        line={"width": 3, "color": FAIL}, marker={"size": 9, "line": {"color": "white", "width": 2}},
+        line={"width": 3, "color": VIOLET_DEEP}, marker={"size": 9, "line": {"color": "white", "width": 2}},
         textfont={"size": 12, "color": INK}, connectgaps=False,
         customdata=[([count_text(row["fail"]), count_text(row["withdrawn"]), count_text(row["n"])]
                      if row else ["", "", ""]) for row in points],
@@ -94,13 +99,13 @@ def by_period(rows, periods):
     chart.update_xaxes(type="category", categoryorder="array", categoryarray=periods, showgrid=False)
     chart.update_yaxes(title_text="Lượt học", rangemode="tozero", secondary_y=False)
     chart.update_yaxes(title_text="Tỷ lệ", tickformat=".0%", tickvals=[0, .25, .5, .75, 1],
-                       range=[0, 1.12], showgrid=False, tickfont_color=FAIL, secondary_y=True)
+                       range=[0, 1.12], showgrid=False, tickfont_color=VIOLET_DEEP, secondary_y=True)
     return chart
 
 
 def by_relative_time(rows):
     chart = figure(legend=True)
-    for field, name, color in (("registrations", "Đăng ký", COMPLETE), ("withdrawals", "Withdrawn", WITHDRAWN)):
+    for field, name, color in (("registrations", "Đăng ký", BLUE_DEEP), ("withdrawals", "Withdrawn", WITHDRAWN)):
         chart.add_bar(
             name=name, x=[row["label"] for row in rows], y=[row[field] for row in rows], marker_color=color,
             customdata=[count_text(row[field]) for row in rows],
@@ -156,8 +161,8 @@ def by_deadline(rows):
 def by_submission_type(rows):
     chart = figure(legend=True)
     labels = [row["label"] for row in rows]
-    for field, name, color in (("tma", "TMA", COMPLETE), ("cma", "CMA", JADE_LIGHT),
-                               ("exam", "Exam", WITHDRAWN)):
+    for field, name, color in (("tma", "TMA", FAIL), ("cma", "CMA", PERIWINKLE),
+                               ("exam", "Bài thi", BLUE_DEEP)):
         chart.add_bar(
             name=name, y=labels, x=[row[field] for row in rows], orientation="h", marker_color=color,
             customdata=[count_text(row[field]) for row in rows],

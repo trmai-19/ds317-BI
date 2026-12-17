@@ -8,19 +8,12 @@ import charts
 import model_evaluation
 import prediction_page
 import quality_page
+from display_labels import AGE_LABELS, EDUCATION_LABELS, REGION_LABELS
 from overview import (
     ACTIVITY_MEASURES, FILTER_COLUMNS, OUTCOME_GROUPS, ROOT, count_text, filter_catalog,
     load_overview, percent_text, rate, snapshot_directory,
 )
 
-EDUCATION_LABELS = {
-    "A Level or Equivalent": "A Level hoặc tương đương",
-    "HE Qualification": "Bằng giáo dục đại học",
-    "Lower Than A Level": "Dưới A Level",
-    "No Formal quals": "Chưa có bằng cấp chính thức",
-    "Post Graduate Qualification": "Bằng sau đại học",
-}
-AGE_LABELS = {"0-35": "0–35 tuổi", "35-55": "35–55 tuổi", "55<=": "Từ 55 tuổi"}
 ATTEMPT_LABELS = {0: "0 lần", 1: "1 lần", 2: "Từ 2 lần"}
 
 
@@ -63,7 +56,8 @@ def show_filters(catalog):
         with st.expander("Bộ lọc bổ sung"):
             region, education, imd, attempts = st.columns(4)
             with region:
-                st.multiselect("Vùng", catalog["regions"], key="regions", placeholder="Tất cả vùng")
+                st.multiselect("Vùng", catalog["regions"], key="regions", placeholder="Tất cả vùng",
+                               format_func=lambda value: REGION_LABELS.get(value, value))
             with education:
                 st.multiselect("Học vấn đầu vào", catalog["education"], key="education",
                                placeholder="Tất cả mức học vấn",
@@ -123,7 +117,7 @@ def show_outcomes(report, periods):
         left, right = st.columns(2, gap="medium")
         with left, st.container(key="module_outcomes"):
             group, heading = chart_header("Phân nhóm kết quả", list(OUTCOME_GROUPS), "outcome_grouping")
-            labels = {"Học vấn": EDUCATION_LABELS, "Nhóm tuổi": AGE_LABELS}.get(group, {})
+            labels = {"Học vấn": EDUCATION_LABELS, "Nhóm tuổi": AGE_LABELS, "Vùng": REGION_LABELS}.get(group, {})
             rows = [{**row, "label": labels.get(row["label"], row["label"])} for row in report["grouped"][group]]
             heading.html(charts.chart_heading("Không hoàn thành theo nhóm",
                                               "Fail và Withdrawn trên tổng lượt có kết quả của từng nhóm."))
@@ -160,7 +154,7 @@ def show_behaviors(report):
                 rows = [row for row in report["submissions"] if row["n"] > 0]
                 figure = charts.by_deadline(rows) if rows else None
             else:
-                caption = "Số bài TMA, CMA và Exam đã nộp, bỏ kết quả chuyển kỳ."
+                caption = "Số bài TMA, CMA và bài thi đã nộp, bỏ kết quả chuyển kỳ."
                 rows = [row for row in report["submissions"] if row["tma"] + row["cma"] + row["exam"] > 0]
                 figure = charts.by_submission_type(rows) if rows else None
             heading.html(charts.chart_heading("Hành vi nộp bài theo kết quả", caption))
@@ -171,8 +165,8 @@ def render_overview():
     st.html("""
       <header class="overview-hero">
         <div class="overview-hero-copy">
-          <h1>OVERVIEW</h1>
-          <p>Khám phá kết quả học phần, tương tác VLE và hành vi nộp bài.</p>
+          <h1>Tổng quan</h1>
+          <p>Kết quả học phần, tương tác trên môi trường học trực tuyến và hành vi nộp bài.</p>
         </div>
         <div class="overview-dataset"><strong>OULAD</strong><span>Dữ liệu lịch sử 2013–2014</span></div>
       </header>
@@ -195,17 +189,16 @@ def render_overview():
     show_outcomes(report, axis_periods)
     show_behaviors(report)
     with st.container(key="overview_footer"):
-        st.caption("KPI kết quả dùng lượt học làm mẫu số. KPI tương tác dùng lượt đủ điều kiện trong ngày 0–6. "
-                   "Nguồn [Open University Learning Analytics Dataset](https://doi.org/10.24432/C5KK69) · CC BY 4.0.")
+        st.caption("Nguồn [bộ dữ liệu OULAD](https://doi.org/10.24432/C5KK69) · CC BY 4.0.")
 
 
 def main():
     st.set_page_config(page_title="DS317", layout="wide", initial_sidebar_state="expanded")
     st.html(ROOT / "overview.css")
-    overview = st.Page(render_overview, title="OVERVIEW", default=True)
-    quality = st.Page(quality_page.render, title="CLDL", url_path="cldl")
+    overview = st.Page(render_overview, title="Tổng quan", default=True)
+    quality = st.Page(quality_page.render, title="Chất lượng dữ liệu", url_path="cldl")
     evaluation = st.Page(model_evaluation.render, title="Đánh giá mô hình", url_path="danh-gia-mo-hinh")
-    predictions = st.Page(prediction_page.render, title="Dự đoán & cảnh báo", url_path="du-doan")
+    predictions = st.Page(prediction_page.render, title="Demo", url_path="du-doan")
     pages = (overview, quality, evaluation, predictions)
     active_page = st.navigation(pages, position="hidden")
     with st.sidebar:

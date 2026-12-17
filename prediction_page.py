@@ -1,66 +1,201 @@
-"""Dashboard for reviewing predicted Fail and Withdrawn enrollments."""
+"""Forecast end-of-course outcomes and prioritize enrollments for support."""
 
 import csv
-from collections import Counter
-from decimal import Decimal
+from hashlib import blake2s
 from html import escape
+from inspect import signature
 
 import pandas as pd
 import streamlit as st
 
 import prediction_charts as charts
-from charts import chart_heading
-from model_evaluation_data import DEFAULT_FEATURE, shap_result
+from model_evaluation_data import FEATURES, load_report
 from overview import ROOT, count_text, percent_text
-from prediction_data import DIRECTIONS, PREDICTIONS_FILE, WEEK_FIELDS, detail_features, load_predictions
+from prediction_data import OUTCOMES, RAW_FILES
+from prediction_runtime import MAX_UPLOAD_MIB, MODEL_CONFIGS, ForecastError, raw_uploads, run_forecast
 
 
-MODEL = "ANN-LSTM v1"
-STRATEGY = "S1"
-QUEUE_COLUMNS = ("Mã lượt", "Học phần", "Kỳ mở", "Nguy cơ (%)", "Fail (%)", "Withdrawn (%)", "Hướng cảnh báo")
+ALERT_THRESHOLD = 0.50
+RESULT_STATE = "early_forecast_result"
+PAGE_STATE = "alerts_page"
+PAGE_SIZE = 20
+PIPELINE_STAGES = (
+    ("load", "Nạp dữ liệu"),
+    ("clean", "Làm sạch"),
+    ("f0", "Tạo F0"),
+    ("f1", "Tạo F1"),
+    ("f2", "Tạo F2-base"),
+    ("variant", "Tạo bộ đặc trưng"),
+    ("split", "Chia Train/Dev/Test"),
+    ("transform", "Tiền xử lý Test"),
+    ("predict", "Dự báo"),
+    ("summarize", "Tổng hợp kết quả"),
+)
+TEST_METRICS = (
+    ("Macro-F1", "macro_f1", "macro_f1"),
+    ("Accuracy", "accuracy", "accuracy"),
+    ("Recall Không đạt", "recall_fail", "recall_Fail"),
+    ("Recall Rút học phần", "recall_withdrawn", "recall_Withdrawn"),
+)
 
 
-def filters(predictions):
-    rows = predictions or []
-    periods = sorted({row["period"] for row in rows})
-    with st.container(key="alerts_filters"):
-        first, second, third = st.columns((1, 1, 1.5))
-        with first:
-            period = st.selectbox("Kỳ mở", (None, *periods), key="alerts_period",
-                                  format_func=lambda value: value or "Tất cả kỳ mở", disabled=not periods)
-        period_rows = [row for row in rows if period is None or row["period"] == period]
-        modules = sorted({row["module"] for row in period_rows})
-        if st.session_state.get("alerts_module") not in (None, *modules):
-            st.session_state["alerts_module"] = None
-        with second:
-            module = st.selectbox("Học phần", (None, *modules), key="alerts_module",
-                                  format_func=lambda value: value or "Tất cả học phần", disabled=not modules)
-        with third:
-            threshold = st.slider("Ngưỡng cảnh báo mô phỏng (%)", 0, 100, 50, key="alerts_threshold")
-    return [row for row in period_rows if module is None or row["module"] == module], Decimal(threshold) / 100
-
-
-def kpis(scope, scored, alerts, *, available):
-    direction_counts = Counter(row["direction"] for row in alerts)
-    rate = percent_text(len(alerts) / len(scored)) + " trên số lượt đã chấm" if scored else "Tỷ lệ N/A"
-    items = (
-        ("Lượt đã chấm điểm", len(scored), f"{count_text(len(scope))} lượt trong phạm vi lọc", ""),
-        ("Lượt cần rà soát", len(alerts), rate, "overview-kpi-engagement"),
-        ("Fail", direction_counts[DIRECTIONS[0]], "Cảnh báo có p_Fail > p_Withdrawn", "overview-kpi-fail"),
-        ("Withdrawn", direction_counts[DIRECTIONS[1]], "Cảnh báo có p_Withdrawn > p_Fail", "overview-kpi-withdrawn"),
-    )
-    cards = []
+def cards(items):
+    rendered = []
     for title, value, caption, style in items:
-        cards.append(f"""
+        detail = f'<div class="overview-kpi-caption">{escape(caption)}</div>' if caption else ""
+        rendered.append(f"""
           <article class="overview-kpi {style}">
             <div class="overview-kpi-label">{escape(title)}</div>
-            <div class="overview-kpi-value">{count_text(value) if available else 'N/A'}</div>
-            <div class="overview-kpi-caption">{escape(caption if available else 'Chờ điểm dự báo')}</div>
+            <div class="overview-kpi-value">{escape(value)}</div>
+            {detail}
           </article>
         """)
-    st.html('<section class="overview-kpi-grid alerts-kpis" aria-label="Chỉ số cảnh báo">' + "".join(cards) + "</section>")
-    if direction_counts[DIRECTIONS[2]]:
-        st.caption(f"{count_text(direction_counts[DIRECTIONS[2]])} lượt cần rà soát có hai điểm bằng nhau.")
+    st.html('<section class="overview-kpi-grid alerts-kpis">' + "".join(rendered) + "</section>")
+
+
+def test_metrics(result):
+    model_name = result["model"]
+    config = MODEL_CONFIGS[model_name]
+    test_case = (config.report_name, config.feature_set, config.strategy, "test")
+    with st.expander(f"Chỉ số kiểm thử · {model_name} · 2014J", expanded=True):
+        try:
+            published, _, _, _ = load_report()
+            scores = published[test_case]
+        except (OSError, ValueError, KeyError, csv.Error):
+            st.warning("Chưa đọc được chỉ số trong báo cáo thực nghiệm.")
+            scores = {}
+        rows = pd.DataFrame({
+            "Chỉ số": [title for title, _, _ in TEST_METRICS],
+            "Báo cáo Test (9.213 lượt)": [percent_text(scores.get(field)) for _, field, _ in TEST_METRICS],
+        })
+        if (replay := result["test"]) is not None:
+            rows[f"Lần chạy này ({count_text(replay['rows'])} lượt có nhãn)"] = [
+                percent_text(replay["metrics"][field]) for _, _, field in TEST_METRICS
+            ]
+        st.table(rows, hide_index=True)
+
+
+def clear_forecast():
+    st.session_state.pop(RESULT_STATE, None)
+    reset_queue_page()
+
+
+def reset_queue_page():
+    st.session_state[PAGE_STATE] = 1
+
+
+def forecast_setup():
+    st.markdown("### Thông tin đầu vào")
+    model_name = st.radio("Mô hình dự báo", tuple(MODEL_CONFIGS), horizontal=True,
+                          key="early_forecast_model", on_change=clear_forecast)
+    config = MODEL_CONFIGS[model_name]
+    st.table(pd.DataFrame([
+        ("Mức dự báo", "Từng lượt học (sinh viên × học phần × kỳ mở)"),
+        ("Cutoff", "Đầu ngày 28, quan sát dữ liệu đến hết ngày 27"),
+        ("Kết quả dự báo", "Đạt, Đạt xuất sắc, Không đạt, Rút học phần"),
+        ("Cấu hình mô hình", f"{model_name} · {FEATURES[config.feature_set]} · {config.strategy}"),
+        ("Tập dự báo", "Test · 2014J"),
+    ], columns=["Thông tin", "Thiết lập"]), hide_index=True)
+    return model_name
+
+
+def pipeline_progress(slot, model_name, stage=None, *, failed=False):
+    config = MODEL_CONFIGS[model_name]
+    labels = dict(PIPELINE_STAGES)
+    labels["variant"] = f"Tạo {FEATURES[config.feature_set]}"
+    if model_name == "LightGBM":
+        labels["transform"] = "Chuẩn bị Test"
+        labels["predict"] = "Tiền xử lý và dự báo LightGBM"
+    else:
+        labels["predict"] = "Dự báo ANN-LSTM"
+    stages = tuple(labels.items())
+    total = len(stages)
+    completed = total if stage is None else next(
+        index for index, (key, _) in enumerate(stages) if key == stage
+    )
+    if stage is None:
+        text = "Hoàn tất dự báo"
+    elif failed:
+        text = f"Dừng ở bước {completed + 1}/{total} · {stages[completed][1]}"
+    else:
+        text = f"Bước {completed + 1}/{total} · {stages[completed][1]}"
+
+    steps = []
+    for index, (_, label) in enumerate(stages):
+        state = "done" if index < completed else "pending"
+        if index == completed:
+            state = "failed" if failed else "active"
+        prefix = "✓ " if state == "done" else ""
+        steps.append(f'<span class="forecast-step {state}">{prefix}{escape(label)}</span>')
+    with slot.container():
+        st.progress(completed / total, text=text)
+        st.html('<div class="forecast-steps">' + "".join(steps) + '</div>')
+
+
+def upload():
+    with st.container(key="alerts_upload"):
+        st.markdown("### Tải dữ liệu")
+        upload_limit = (
+            {"max_upload_size": MAX_UPLOAD_MIB}
+            if "max_upload_size" in signature(st.file_uploader).parameters else {}
+        )
+        files = st.file_uploader("7 tệp CSV hoặc 1 tệp ZIP", type=["csv", "zip"],
+                                 accept_multiple_files=True, key="early_forecast_upload",
+                                 on_change=clear_forecast, **upload_limit)
+        try:
+            tables, archive = raw_uploads(files)
+        except ForecastError as error:
+            st.error(str(error))
+            return None
+        missing = [name for name in RAW_FILES if name not in tables] if archive is None else []
+        if files and missing:
+            st.caption("Còn thiếu " + ", ".join(missing) + ".")
+        model_name = None
+        if not missing:
+            st.divider()
+            model_name = forecast_setup()
+        start = st.button("Chạy dự báo", type="primary", disabled=bool(missing))
+        progress_slot = st.empty()
+        if start:
+            clear_forecast()
+            active_stage = "load"
+
+            def update_progress(stage):
+                nonlocal active_stage
+                active_stage = stage
+                pipeline_progress(progress_slot, model_name, stage)
+
+            try:
+                st.session_state[RESULT_STATE] = run_forecast(
+                    tables, archive=archive, model_name=model_name, report_progress=update_progress,
+                )
+            except (ForecastError, OSError) as error:
+                pipeline_progress(progress_slot, model_name, active_stage, failed=True)
+                st.error(str(error))
+        result = st.session_state.get(RESULT_STATE) if not missing else None
+        if result is None or result.get("model") != model_name:
+            return None
+        pipeline_progress(progress_slot, model_name)
+        return result
+
+
+def with_priority(row, number):
+    fail, withdrawn = (row["probabilities"][label] for label in ("Fail", "Withdrawn"))
+    risk = min(1.0, fail + withdrawn)
+    return {**row, "case_code": f"LH-{number:04d}", "risk": risk, "priority": risk >= ALERT_THRESHOLD}
+
+
+def priority_label(row):
+    return "Ưu tiên rà soát" if row["priority"] else "Theo dõi"
+
+
+def filter_by_module(rows):
+    modules = sorted({row["module"] for row in rows})
+    if st.session_state.get("alerts_module") not in (None, *modules):
+        st.session_state["alerts_module"] = None
+    module = st.selectbox("Học phần", (None, *modules), key="alerts_module", width=260,
+                          format_func=lambda value: value or "Tất cả học phần", on_change=reset_queue_page)
+    return [row for row in rows if module is None or row["module"] == module]
 
 
 def plot(figure, key):
@@ -68,105 +203,108 @@ def plot(figure, key):
                     config={"displayModeBar": False, "scrollZoom": False, "responsive": True})
 
 
-def chart_empty(message):
-    st.html(f'<div class="alerts-chart-empty">{escape(message)}</div>')
-
-
-def visualizations(scored, alerts, threshold, empty_message):
+def results_charts(scored):
     left, right = st.columns(2, gap="medium")
-    with left, st.container(key="alerts_modules"):
-        with st.container(key="chart_head_alerts_modules", horizontal=True, vertical_alignment="top"):
-            st.html(chart_heading("Cảnh báo theo học phần", "Tỷ lệ tính trên số lượt đã chấm của từng học phần."))
-            unit = st.selectbox("Đơn vị biểu đồ", ("Số lượt", "Tỷ lệ"), key="alerts_module_unit",
-                                label_visibility="collapsed", width=132, disabled=not scored)
-        if scored:
-            plot(charts.by_module(scored, alerts, show_rate=unit == "Tỷ lệ"), "alerts_by_module")
-        else:
-            chart_empty(empty_message)
+    with left, st.container(key="alerts_outcomes"):
+        st.markdown("#### Kết quả cuối kỳ được dự báo")
+        plot(charts.predicted_outcomes(scored), "alerts_outcomes_plot")
     with right, st.container(key="alerts_distribution"):
-        st.html(chart_heading("Phân bố điểm nguy cơ", f"Vạch hồng đánh dấu ngưỡng {percent_text(threshold)}."))
-        if scored:
-            plot(charts.score_histogram(scored, threshold), "alerts_histogram")
-        else:
-            chart_empty(empty_message)
-    with st.container(key="alerts_scatter"):
-        st.html(chart_heading("Điểm Fail và Withdrawn", "Đường hồng là ngưỡng cảnh báo. Đường xanh đánh dấu hai điểm bằng nhau."))
-        if scored:
-            plot(charts.risk_scatter(scored, threshold), "alerts_risk_scatter")
-        else:
-            chart_empty(empty_message)
-
-
-def case_shap(case):
-    if case["period"] != "2014J":
-        return
-    matching = {}
-    for label in ("Fail", "Withdrawn"):
-        result = shap_result(MODEL, DEFAULT_FEATURE, STRATEGY, label)
-        if result:
-            sample = next((row for row in result["samples"] if row["case_id"] == case["case_id"]), None)
-            if sample:
-                matching[label] = (result["unit"], sample["features"])
-    if not matching:
-        st.caption("Chưa có kết quả SHAP khớp với lượt này.")
-        return
-
-    label = st.selectbox("Lớp giải thích bằng SHAP", tuple(matching), key="alerts_shap_class")
-    unit, features = matching[label]
-    top = sorted(features, key=lambda feature: -abs(feature["shap_value"]))[:5]
-    st.caption(f"Đóng góp vào đầu ra lớp {label} · Đơn vị {unit}")
-    st.dataframe([{"Đặc trưng": row["name"], "Đóng góp SHAP": row["shap_value"]} for row in top],
-                 hide_index=True, width="stretch")
+        st.markdown("#### Nguy cơ không hoàn thành")
+        plot(charts.score_histogram(scored, ALERT_THRESHOLD), "alerts_histogram")
 
 
 def case_detail(case):
-    st.markdown(f"#### {case['case_id']} · {escape(case['module'])} / {escape(case['period'])}")
-    try:
-        features = detail_features(case)
-    except (OSError, UnicodeError, csv.Error) as error:
-        st.warning(f"Không đọc được đặc trưng của lượt học. {error}")
-    else:
-        if any(features[field] is not None for field in WEEK_FIELDS):
-            plot(charts.weekly_clicks(features), "alerts_case_clicks")
-        last_vle = features["days_since_last_vle"]
-        due = features["n_assessments_due_by_day27"]
-        missed = features["n_missed_due_by_day27"]
-        last_text = "N/A" if last_vle is None else f"{count_text(last_vle)} ngày"
-        missed_text = "Chưa có bài đến hạn" if due == 0 else "N/A" if missed is None else f"{count_text(missed)} bài"
-        st.caption(f"Từ lần tương tác VLE gần nhất · {last_text} | Bài đến hạn còn thiếu · {missed_text}")
-    try:
-        case_shap(case)
-    except (OSError, ValueError, TypeError, KeyError) as error:
-        st.warning(f"Không đọc được giải thích SHAP của lượt học. {error}")
+    title = f"Chi tiết {case['case_code']} · {case['module']}"
+    with st.container(key="alerts_case_detail"):
+        st.html(f"<h4>{escape(title)}</h4>")
+        features = case["features"]
+        left, right = st.columns(2)
+        with left:
+            st.markdown("##### Kết quả mô hình")
+            st.table(pd.DataFrame([
+                ("Kết quả cuối kỳ dự báo", OUTCOMES[case["label"]]),
+                ("Nguy cơ không hoàn thành", percent_text(case["risk"])),
+                (f"Mức ưu tiên (ngưỡng {ALERT_THRESHOLD:.0%})", priority_label(case)),
+            ], columns=["Chỉ số", "Kết quả"]), hide_index=True)
+            with st.container(key="alerts_probability_panel", border=True):
+                st.markdown("##### Xác suất của từng kết quả")
+                plot(charts.outcome_probabilities(case["probabilities"]), "alerts_case_probabilities")
+        with right:
+            st.markdown("##### Dữ liệu học tập đã ghi nhận")
+            observed = [
+                ("Bài đến hạn", features["n_assessments_due_by_day27"]),
+                ("Bài đến hạn còn thiếu", features["n_missed_due_by_day27"]),
+                ("Số ngày từ lần tương tác gần nhất", features["days_since_last_vle"]),
+            ]
+            st.table(pd.DataFrame([
+                (label, count_text(value) if value is not None else "Chưa ghi nhận")
+                for label, value in observed
+            ], columns=["Chỉ số", "Giá trị"]), hide_index=True)
+            with st.container(key="alerts_clicks_panel", border=True):
+                st.markdown("##### Lượt nhấp theo tuần")
+                plot(charts.weekly_clicks(features), "alerts_case_clicks")
 
 
-def queue(alerts, *, available, scored):
+def move_queue_page(step):
+    st.session_state[PAGE_STATE] += step
+
+
+def page_navigation(page, last_page, start, stop, total):
+    summary, previous, current, following = st.columns([3, 1, 0.9, 1], vertical_alignment="center")
+    with summary:
+        st.caption(f"{count_text(start + 1)}–{count_text(stop)} / {count_text(total)} lượt · Trang {page}/{last_page}")
+    with previous:
+        st.button("‹ Trước", key="alerts_prev_page", disabled=page == 1,
+                  on_click=move_queue_page, args=(-1,), width="stretch")
+    with current:
+        st.number_input("Trang", min_value=1, max_value=last_page, step=1, key=PAGE_STATE,
+                        disabled=last_page == 1, label_visibility="collapsed")
+    with following:
+        st.button("Sau ›", key="alerts_next_page", disabled=page == last_page,
+                  on_click=move_queue_page, args=(1,), width="stretch")
+
+
+def queue(scored):
     with st.container(key="alerts_queue"):
-        with st.container(key="chart_head_alerts_queue", horizontal=True, vertical_alignment="top"):
-            st.html(chart_heading("Danh sách lượt cần rà soát", "Sắp từ điểm nguy cơ cao nhất."))
-            direction = st.selectbox("Hướng cảnh báo", (None, *DIRECTIONS), key="alerts_direction", width=175,
-                                     format_func=lambda value: value or "Tất cả hướng", disabled=not alerts)
-        rows = sorted((row for row in alerts if direction in (None, row["direction"])),
+        st.markdown("#### Danh sách lượt học")
+        only_priority = st.toggle("Chỉ hiện lượt cần hỗ trợ", value=True, key="alerts_only_priority",
+                                  on_change=reset_queue_page)
+        rows = sorted((row for row in scored if row["priority"] or not only_priority),
                       key=lambda row: (-row["risk"], row["case_id"]))
-        entries = [{
-            "Mã lượt": row["case_id"], "Học phần": row["module"], "Kỳ mở": row["period"],
-            "Nguy cơ (%)": round(float(row["risk"] * 100), 2), "Fail (%)": round(float(row["fail"] * 100), 2),
-            "Withdrawn (%)": round(float(row["withdrawn"] * 100), 2), "Hướng cảnh báo": row["direction"],
-        } for row in rows]
-        st.dataframe(pd.DataFrame(entries, columns=QUEUE_COLUMNS), hide_index=True,
-                     width="stretch", height=320 if entries else "auto")
         if not rows:
-            if available and scored:
-                st.caption("Không có lượt đạt ngưỡng theo hướng cảnh báo đã chọn.")
+            st.info("Chưa có lượt cần ưu tiên trong phạm vi đã chọn.")
             return
+        last_page = (len(rows) + PAGE_SIZE - 1) // PAGE_SIZE
+        page = min(max(st.session_state.get(PAGE_STATE, 1), 1), last_page)
+        st.session_state[PAGE_STATE] = page
+        start = (page - 1) * PAGE_SIZE
+        stop = min(start + PAGE_SIZE, len(rows))
+        page_rows = rows[start:stop]
+        page_navigation(page, last_page, start, stop, len(rows))
 
-        by_id = {row["case_id"]: row for row in rows}
-        if st.session_state.get("alerts_case") not in by_id:
-            st.session_state["alerts_case"] = None
-        selected = st.selectbox("Xem chi tiết lượt học", tuple(by_id), key="alerts_case", index=None,
-                                placeholder="Chọn mã lượt")
-        if selected is not None:
-            case_detail(by_id[selected])
+        entries = [{
+            "Lượt học": row["case_code"], "Học phần": row["module"],
+            "Kết quả dự báo": OUTCOMES[row["label"]],
+            "Xác suất không đạt": row["probabilities"]["Fail"],
+            "Xác suất rút học phần": row["probabilities"]["Withdrawn"],
+            "Điểm nguy cơ": row["risk"], "Mức ưu tiên": priority_label(row),
+        } for row in page_rows]
+        page_id = blake2s("|".join(row["case_id"] for row in page_rows).encode(), digest_size=8).hexdigest()
+        st.caption("Bấm vào một ô của lượt học để xem chi tiết.")
+        event = st.dataframe(
+            pd.DataFrame(entries), hide_index=True, width="stretch", height="content", row_height=35,
+            key=f"alerts_cases_{page_id}", on_select="rerun", selection_mode="single-cell",
+            column_config={
+                "Xác suất không đạt": st.column_config.NumberColumn(format="percent"),
+                "Xác suất rút học phần": st.column_config.NumberColumn(format="percent"),
+                "Điểm nguy cơ": st.column_config.NumberColumn(format="percent",
+                                                              help="Tổng hai xác suất rủi ro."),
+            },
+        )
+        if event.selection.cells:
+            position, _ = event.selection.cells[0]
+            if 0 <= position < len(page_rows):
+                case_detail(page_rows[position])
 
 
 def render():
@@ -174,26 +312,23 @@ def render():
     st.html("""
       <header class="overview-hero">
         <div class="overview-hero-copy">
-          <h1>Dự đoán &amp; cảnh báo</h1>
-          <p>Rà soát các lượt học có nguy cơ không hoàn thành học phần ở đầu ngày 28.</p>
+          <h1>Dự báo sớm &amp; hỗ trợ học tập</h1>
         </div>
-        <div class="overview-dataset"><strong>Fail + Withdrawn</strong><span>ANN-LSTM v1 · F2-GP / S1</span></div>
       </header>
     """)
-    try:
-        predictions = load_predictions()
-    except (OSError, ValueError, csv.Error) as error:
-        predictions = None
-        st.error(f"Không đọc được {PREDICTIONS_FILE.name}. {error}")
-    else:
-        if predictions is None:
-            st.info("Đang chờ kết quả dự báo. Đặt `test_predictions.csv` vào `data/predictions/` để xem số liệu.")
+    result = upload()
+    if result is None:
+        return
 
-    scope, threshold = filters(predictions)
-    scored = [row for row in scope if row["risk"] is not None]
-    alerts = [row for row in scored if row["risk"] >= threshold]
-    kpis(scope, scored, alerts, available=predictions is not None)
-    st.caption("Điểm nguy cơ = p_Fail + p_Withdrawn. Một lượt đạt ngưỡng khi điểm nguy cơ lớn hơn hoặc bằng ngưỡng.")
-    empty_message = "Chờ kết quả dự báo" if predictions is None else "Phạm vi này chưa có lượt được chấm điểm"
-    visualizations(scored, alerts, threshold, empty_message)
-    queue(alerts, available=predictions is not None, scored=scored)
+    st.markdown(f"### Kết quả dự báo · {result['model']}")
+    rows = [with_priority(row, number) for number, row in enumerate(result["rows"], start=1)]
+    scored = filter_by_module(rows)
+    alerts = sum(row["priority"] for row in scored)
+    cards((
+        ("Lượt đã dự báo", count_text(len(scored)), "", ""),
+        ("Lượt cần hỗ trợ", count_text(alerts), f"{percent_text(alerts / len(scored))} số lượt đã dự báo",
+         "overview-kpi-engagement"),
+    ))
+    results_charts(scored)
+    queue(scored)
+    test_metrics(result)

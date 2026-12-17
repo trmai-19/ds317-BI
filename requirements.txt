@@ -1,4 +1,14 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 duckdb==1.4.1
-pandas==2.3.3
+imbalanced-learn==0.14.2
+joblib==1.5.3
+lightgbm==4.6.0
+numpy==2.4.3
+pandas==3.0.1
 plotly==6.3.1
-streamlit==1.51.0
+scikit-learn==1.8.0
+scipy==1.17.1
+streamlit==1.56.0
+threadpoolctl==3.6.0
+torch==2.13.0+cpu

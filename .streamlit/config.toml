@@ -1,13 +1,18 @@
 [theme]
 base = "light"
-primaryColor = "#298870"
-backgroundColor = "#edf7f2"
-secondaryBackgroundColor = "#e6f4ed"
-textColor = "#24463c"
+primaryColor = "#6C4AB6"
+backgroundColor = "#F5F5FE"
+secondaryBackgroundColor = "#EBE8FC"
+textColor = "#25203A"
+linkColor = "#6C4AB6"
+blueColor = "#8D9EFF"
+blueBackgroundColor = "#E3F3FF"
+blueTextColor = "#425DAE"
 font = "sans serif"
 
 [server]
 headless = true
+maxUploadSize = 1024
 
 [browser]
 gatherUsageStats = false

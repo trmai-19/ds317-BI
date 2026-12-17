@@ -1,11 +1,13 @@
-"""Read published DS317 scores and optional evaluation and SHAP exports."""
+"""Read the bundled DS317 experiment scores, matrices, and SHAP exports."""
 
 import csv
 import json
 from collections import Counter
+from decimal import Decimal, InvalidOperation
 from math import isfinite
 
-from overview import ROOT
+from display_labels import model_label
+from prediction_data import ROOT
 
 
 REPORT_DIR = ROOT / "data" / "model_evaluation"
@@ -16,8 +18,9 @@ FEATURES = {
 }
 DEFAULT_FEATURE = "F2_gomcum_phanvi"
 STRATEGIES = {"S0": "S0 · Không cân bằng", "S1": "S1 · Trọng số lớp", "S2": "S2 · SMOTENC"}
-SPLITS = {"test": "Test · 2014J", "dev": "Dev · 2014B"}
+SPLITS = {"test": "Tập kiểm tra · 2014J", "dev": "Tập hiệu chỉnh · 2014B"}
 CLASSES = ("Pass", "Distinction", "Fail", "Withdrawn")
+CLASS_METRICS = ("precision", "recall", "f1")
 METRICS = {
     "macro_f1": "Macro-F1", "risk_recall_mean": "Risk Recall", "recall_fail": "Recall Fail",
     "recall_withdrawn": "Recall Withdrawn", "accuracy": "Accuracy", "mcc": "MCC",
@@ -28,6 +31,51 @@ CASE_FIELDS = ("model", "feature_set", "strategy", "split")
 def read_json(path):
     with path.open(encoding="utf-8-sig") as handle:
         return json.load(handle)
+
+
+def load_summary():
+    return read_json(REPORT_DIR / "report_summary.json")
+
+
+def best_test_configuration(model):
+    summary = load_summary()
+    row = next((row for row in summary["model_summary"] if row["model"] == model), None)
+    if row is None:
+        raise ValueError(f"Chưa có cấu hình Test cao nhất cho {model_label(model)}.")
+    feature, strategy, score = (row[key] for key in ("peak_feature_set", "peak_strategy", "peak_macro_f1"))
+    if feature not in FEATURES or strategy not in STRATEGIES or not 0 <= score <= 1:
+        raise ValueError(f"Cấu hình Test cao nhất của {model_label(model)} không hợp lệ.")
+    return feature, strategy, score
+
+
+def metric_value(row, field, filename, case, *, lower=0):
+    raw = row.get(field)
+    if raw in (None, ""):
+        return None
+    value = float(raw)
+    if not lower <= value <= 1:
+        raise ValueError(f"{filename} có {field} ngoài miền tại {case}.")
+    return value
+
+
+def reported_class_scores(row, filename, case):
+    classes = []
+    for label in CLASSES:
+        suffix = label.lower()
+        support = row.get(f"support_{suffix}")
+        if support in (None, ""):
+            return []
+        try:
+            count = Decimal(support)
+        except InvalidOperation as error:
+            raise ValueError(f"{filename} có số lượt của lớp {label} không hợp lệ tại {case}.") from error
+        if not count.is_finite() or count < 0 or count != count.to_integral_value():
+            raise ValueError(f"{filename} có số lượt của lớp {label} không hợp lệ tại {case}.")
+        values = {metric: metric_value(row, f"{metric}_{suffix}", filename, case) for metric in CLASS_METRICS}
+        if None in values.values():
+            return []
+        classes.append({"class": label, "support": int(count), **values})
+    return classes
 
 
 def load_report():
@@ -47,17 +95,13 @@ def load_report():
                 key, (MODELS, FEATURES, STRATEGIES, SPLITS), strict=True
             )):
                 raise ValueError(f"{path.name} có cấu hình trùng hoặc ngoài phạm vi: {key}.")
-            scores[key] = {}
             if row.get("source"):
                 sources[row["source"]] += 1
-            for metric in METRICS:
-                value = float(row[metric]) if row.get(metric) not in (None, "") else None
-                lower = -1 if metric == "mcc" else 0
-                if value is not None and not lower <= value <= 1:
-                    raise ValueError(f"{path.name} có {metric} ngoài miền tại {key}.")
-                scores[key][metric] = value
+            scores[key] = {metric: metric_value(row, metric, path.name, key, lower=-1 if metric == "mcc" else 0)
+                           for metric in METRICS}
+            scores[key]["classes"] = reported_class_scores(row, path.name, key)
 
-    return scores, read_json(REPORT_DIR / "report_summary.json"), path.name, sources
+    return scores, load_summary(), path.name, sources
 
 
 def confusion_matrix(case, published):
@@ -68,17 +112,19 @@ def confusion_matrix(case, published):
     if path.is_file():
         matrix, source = read_json(path)["matrix"], "Kết quả xuất từ lần chạy"
     elif bundled.is_file():
-        matrix = read_json(bundled).get("/".join(case))
-        if matrix is not None:
-            source = "Ma trận từ lần chạy chính thức ANN-LSTM v1"
-    if matrix is None and case == tuple(published[field] for field in CASE_FIELDS):
+        record = read_json(bundled).get("/".join(case))
+        if isinstance(record, dict):
+            matrix, source = record["matrix"], record.get("source") or "Ma trận từ bộ bàn giao DS317"
+        elif record is not None:
+            matrix, source = record, "Ma trận từ lần chạy chính thức"
+    if matrix is None and published and case == tuple(published[field] for field in CASE_FIELDS):
         matrix, source = published["matrix"], "Báo cáo kết quả, mục 5.2"
     if matrix is None:
         return None, ""
     if len(matrix) != len(CLASSES) or any(
         len(row) != len(CLASSES) or any(type(value) is not int or value < 0 for value in row) for row in matrix
     ):
-        raise ValueError(f"Ma trận của {model} cần 4 × 4 số đếm nguyên không âm.")
+        raise ValueError(f"Ma trận của {model_label(model)} cần 4 × 4 số đếm nguyên không âm.")
     return matrix, source
 
 
@@ -115,3 +161,33 @@ def shap_result(model, feature, strategy, label):
             raise ValueError("Tệp SHAP có mã lượt trùng, danh sách đặc trưng lệch hoặc điểm không hợp lệ.")
         ids.add(sample["case_id"])
     return result
+
+
+def available_shap_configuration(model, preferred, scores):
+    root = REPORT_DIR / "shap" / model
+    if not root.is_dir():
+        return None
+    available = [(feature, strategy) for feature in FEATURES for strategy in STRATEGIES
+                 if all((root / feature / strategy / f"{label}.json").is_file() for label in CLASSES)]
+    if preferred[:2] in available:
+        return preferred
+    if not available:
+        return None
+
+    candidates = []
+    for feature, strategy in available:
+        score = scores.get((model, feature, strategy, "test"), {}).get("macro_f1")
+        if score is not None:
+            candidates.append((feature, strategy, score))
+    return max(candidates, key=lambda case: case[2], default=None)
+
+
+def load_shap_results(model, feature, strategy):
+    results = {label: shap_result(model, feature, strategy, label) for label in CLASSES}
+    if not all(results.values()):
+        return None
+
+    cohorts = [frozenset(sample["case_id"] for sample in result["samples"]) for result in results.values()]
+    if len({result["unit"] for result in results.values()}) != 1 or len(set(cohorts)) != 1:
+        raise ValueError("Các tệp SHAP phải có cùng đơn vị và danh sách lượt được giải thích.")
+    return results

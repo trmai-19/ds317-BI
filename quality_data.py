@@ -23,13 +23,9 @@ REFERENCE_REPORTS = {
     "references": "internal_reference_comparison.csv",
     "references_period": "internal_reference_comparison_by_presentation.csv",
 }
-AUDITS = {"clean_tables": "table_stats.csv", "clean_actions": "clean_actions.csv"}
 RULE_COUNTS = ("units", "applicable", "eligible", "unmeasured", "passed", "violations")
 SUMMARY_COUNTS = ("rules_defined", "rules_measured", "eligible", "applicable", "grains_total", "grains_measured")
-INT_FIELDS = {f"{stage}_{field}" for stage in ("before", "after") for field in (*RULE_COUNTS, *SUMMARY_COUNTS)} | {
-    "rows_before", "rows_after", "exact_duplicate_rows_removed", "question_mark_cells",
-    "imd_values_standardized", "clicks_before", "clicks_after", "clicks_removed", "affected",
-}
+INT_FIELDS = {f"{stage}_{field}" for stage in ("before", "after") for field in (*RULE_COUNTS, *SUMMARY_COUNTS)}
 FLOAT_FIELDS = {f"{stage}_{field}" for stage in ("before", "after") for field in ("score", "coverage", "grain_mean")} | {
     "score_delta_pp", "grain_mean_delta_pp",
 }
@@ -40,11 +36,6 @@ DETAIL_COLUMNS = SHARED_COLUMNS | {"rule_id", "rule", "unit", "basis", "main"} |
 SUMMARY_COLUMNS = SHARED_COLUMNS | {"grain_mean_delta_pp"} | {
     f"{stage}_{field}" for stage in ("before", "after")
     for field in (*SUMMARY_COUNTS, "score", "coverage", "grain_mean")
-}
-AUDIT_COLUMNS = {
-    "clean_tables": {"table", "rows_before", "rows_after", "exact_duplicate_rows_removed", "question_mark_cells",
-                     "imd_values_standardized", "clicks_before", "clicks_after", "clicks_removed"},
-    "clean_actions": {"table", "column", "action", "affected"},
 }
 
 
@@ -60,16 +51,14 @@ def file_version(path):
 def report_inputs():
     report = ROOT / "data" / "quality"
     files = {key: report / filename for key, filename in REPORTS.items()}
-    files.update({key: report / filename for key, filename in (REFERENCE_REPORTS | AUDITS).items()
+    files.update({key: report / filename for key, filename in REFERENCE_REPORTS.items()
                   if (report / filename).is_file()})
     # File versions form the Streamlit cache key, so remeasuring refreshes the dashboard.
     return "data/quality", tuple((key, str(path), file_version(path)) for key, path in files.items())
 
 
 def read_report(key, path):
-    required = AUDIT_COLUMNS.get(key)
-    if required is None:
-        required = DETAIL_COLUMNS if key.startswith("rules") or key in REFERENCE_REPORTS else SUMMARY_COLUMNS
+    required = DETAIL_COLUMNS if key.startswith("rules") or key in REFERENCE_REPORTS else SUMMARY_COLUMNS
     with Path(path).open(encoding="utf-8-sig", newline="") as handle:
         reader = DictReader(handle)
         missing = required - set(reader.fieldnames or ())

@@ -6,6 +6,7 @@ from pathlib import Path
 import duckdb
 
 ROOT = Path(__file__).resolve().parent
+MISSING_VALUE = "—"
 FILTER_COLUMNS = {
     "periods": "o.presentation_code",
     "modules": "o.module_code",
@@ -21,10 +22,10 @@ OUTCOME_GROUPS = {
     "Số lần học trước": "attempt_band", "Tải tín chỉ": "credit_band",
 }
 ACTIVITY_MEASURES = {
-    "Số ngày có click": ("active_days_first_week", (2, 4), ("0 ngày", "1–2 ngày", "3–4 ngày", "5–7 ngày")),
-    "Tổng click VLE": ("clicks_first_week", (10, 30), ("0 click", "1–10 click", "11–30 click", "31+ click")),
-    "Click diễn đàn": ("forum_clicks_first_week", (5, 15), ("0 click", "1–5 click", "6–15 click", "16+ click")),
-    "Click quiz": ("quiz_clicks_first_week", (5, 15), ("0 click", "1–5 click", "6–15 click", "16+ click")),
+    "Số ngày có tương tác": ("active_days_first_week", (2, 4), ("0 ngày", "1–2 ngày", "3–4 ngày", "5–7 ngày")),
+    "Lượt nhấp trên VLE": ("clicks_first_week", (10, 30), ("0 lượt", "1–10 lượt", "11–30 lượt", "31+ lượt")),
+    "Lượt nhấp diễn đàn": ("forum_clicks_first_week", (5, 15), ("0 lượt", "1–5 lượt", "6–15 lượt", "16+ lượt")),
+    "Lượt nhấp bài trắc nghiệm": ("quiz_clicks_first_week", (5, 15), ("0 lượt", "1–5 lượt", "6–15 lượt", "16+ lượt")),
 }
 DATE_BANDS = ("Trước khai giảng", "Ngày 0–6", "Ngày 7–27", "Từ ngày 28", "Chưa rõ ngày")
 

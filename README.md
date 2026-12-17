@@ -1,6 +1,6 @@
 # OULAD BI
 
-Menu **DS317** bên trái có bốn tab. **OVERVIEW** mô tả kết quả học tập lịch sử OULAD 2013–2014 từ một fact lượt học và năm bảng chiều. **CLDL** trình bày sáu khía cạnh chất lượng, số liệu trước/sau, chi tiết quy tắc và nhật ký làm sạch. **Đánh giá mô hình** có hai phần về hiệu năng thực nghiệm và SHAP. **Dự đoán & cảnh báo** hỗ trợ rà soát nguy cơ Fail và Withdrawn theo từng lượt học. Xem [thiết kế trang CLDL](thiet_ke_trang_chat_luong_du_lieu.md).
+Menu **DS317** bên trái có bốn tab. **Tổng quan** mô tả kết quả học tập lịch sử OULAD 2013–2014 từ một bảng lượt học và năm bảng chiều. **Chất lượng dữ liệu** so sánh điểm trước và sau làm sạch trên sáu khía cạnh, xếp hạng vi phạm còn lại và theo dõi xu hướng qua các kỳ mở. **Đánh giá mô hình** có các tab hiệu năng, tổng hợp toàn bộ thực nghiệm và giải thích bằng SHAP. **Demo** mở trang Dự báo sớm & hỗ trợ học tập, tạo đặc trưng từ bảy CSV OULAD gốc, chạy ANN-LSTM hoặc LightGBM theo lựa chọn và đưa ra danh sách lượt cần cố vấn rà soát. Xem [thiết kế trang CLDL](thiet_ke_trang_chat_luong_du_lieu.md).
 
 ## Chạy trên máy
 
@@ -14,16 +14,16 @@ python -m venv .venv
 
 ## Triển khai trên Streamlit Community Cloud
 
-Đặt **nội dung thư mục `demo_BI`** ở gốc repo GitHub để `streamlit_app.py`, `requirements.txt`, `.streamlit/` và `data/` cùng có mặt khi build. Trong Community Cloud, chọn repo, branch, tệp `streamlit_app.py` và Python 3.12. Git bỏ qua môi trường ảo và tệp cấu hình bí mật. [Tổ chức tệp cho Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization) · [Hướng dẫn deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
+Đưa **toàn bộ nội dung `demo_BI`** lên repo GitHub, gồm `streamlit_app.py`, `requirements.txt`, `packages.txt`, `.streamlit/`, `data/`, `ann_lstm/` và `lgbm/`. Trong Community Cloud, chọn repo, branch, tệp `streamlit_app.py` và Python 3.12. Máy chủ cài các gói từ `requirements.txt`, gồm PyTorch CPU, LightGBM và imbalanced-learn, cùng thư viện OpenMP khai báo trong `packages.txt`. [Tổ chức tệp cho Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/file-organization) · [Hướng dẫn deploy](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 
 | Trang | Tệp dữ liệu đi kèm |
 |---|---|
-| OVERVIEW | `data/current.json` và các Parquet của snapshot trong `data/snapshots/`. |
-| CLDL | Các CSV kết quả đo và nhật ký clean trong `data/quality/`. |
-| Đánh giá mô hình | Bảng điểm và 36 ma trận Dev/Test của ANN-LSTM v1 trong `data/model_evaluation/`. Các điểm của mô hình còn lại dùng số liệu đã công bố trong báo cáo DS317 v3. |
-| Dự đoán & cảnh báo | Dự báo chính thức và đặc trưng ngày 27 của 9.213 lượt Test trong `data/predictions/`. |
+| Tổng quan | `data/current.json` và các tệp Parquet trong `data/snapshots/`. |
+| CLDL | Các CSV kết quả đo và đối chiếu trong `data/quality/`. |
+| Đánh giá mô hình | 288 dòng điểm Dev/Test, 282 ma trận nhầm lẫn và các tệp SHAP đã xuất trong `data/model_evaluation/`. |
+| Demo | Mã và artifact đã huấn luyện trong `ann_lstm/` và `lgbm/`, chỉ số Test trong `data/model_evaluation/`. Người dùng tải dữ liệu gốc lên qua giao diện. |
 
-Phần SHAP hiện chờ tệp kết quả. Workflow deploy chỉ đọc các bản xuất đã đóng gói.
+Bản deploy dùng các tệp đóng gói trong `data/` cho các trang thống kê. SHAP trên tập Test có cho LR, DT, LSVC, LGBM, RF, TabM, ANN-LSTM và EDuHINet.
 
 ## Tạo lại dữ liệu
 
@@ -47,15 +47,20 @@ Bản deploy dùng CSV đã cập nhật khi tệp đó được đưa lên repo
 
 ## Bổ sung kết quả đánh giá mô hình
 
-`data/model_evaluation/report_metrics.csv` ghi Macro-F1 của 144 cấu hình trên Dev và Test theo phụ lục A của tài liệu tổng hợp kết quả DS317 v3. `metrics.csv` bổ sung metric đầy đủ cho 36 dòng ANN-LSTM v1 lấy từ nhánh `ANN-LSTM-v1/results/` của dự án thực nghiệm. `confusion_matrices.json` chứa ma trận của cùng 36 cấu hình Dev/Test. Cột `source` trong `metrics.csv` ghi nguồn mỗi dòng. Ô thiếu số liệu được hiển thị `N/A`.
+`metrics.csv` giữ nguyên độ chính xác của các điểm trong `TONG_HOP/all_metrics.csv` của bộ bàn giao thực nghiệm DS317. Bảng gồm 8 mô hình, 6 bộ đặc trưng và 3 cách cân bằng lớp, mỗi cấu hình có điểm Dev và Test ở seed 42. Hai bảng tổng hợp lấy trung bình và điểm cao nhất từ cùng bộ kết quả.
+
+Gói có 282 ma trận đã đối chiếu với điểm bàn giao, gồm 270 ma trận xuất sẵn, 10 ma trận tổng hợp từ nhãn dự đoán gốc và 2 ma trận từ bản sao lưu RF đã đối chiếu. Sáu cấu hình–tập RF thiếu ma trận vẫn hiển thị Precision, Recall, F1 và số lượt của bốn lớp từ bảng điểm gốc.
 
 | Tệp | Định dạng app đọc |
 |---|---|
-| `metrics.csv` | Bảng điểm app ưu tiên đọc. Giữ các cột từ `report_metrics.csv` và có thể thêm `source`. Khóa gồm `model`, `feature_set`, `strategy`, `split` (`dev` hoặc `test`). Lưu tỷ lệ trên thang 0–1, MCC trên thang −1 đến 1, ô thiếu để trống. |
+| `metrics.csv` | Điểm chính và số liệu theo lớp. Khóa gồm `model`, `feature_set`, `strategy`, `split` (`dev` hoặc `test`). `source` ghi tên gói bàn giao. Lưu tỷ lệ trên thang 0–1, MCC trên thang −1 đến 1 và số lượt theo lớp dưới dạng số nguyên. |
+| `report_summary.json` | Hai bảng tổng hợp điểm theo mô hình và cách cân bằng lớp trên bộ 288 dòng. |
+| `confusion_matrices.json` | Khóa `model/feature_set/strategy/split` trỏ tới `matrix` và mô tả `source`. Cả hai trục theo thứ tự Pass, Distinction, Fail, Withdrawn. |
+| `report_metrics.csv` | Bảng Macro-F1 theo phụ lục A của báo cáo DS317 v3, dùng dự phòng khi thiếu `metrics.csv`. |
 | `details/<model>/<feature_set>/<strategy>/<split>.json` | Đối tượng có `matrix` gồm 4 hàng nhãn thật và 4 cột nhãn dự báo. Thứ tự cả hai trục là Pass, Distinction, Fail, Withdrawn. |
 | `shap/<model>/<feature_set>/<strategy>/<class>.json` | Kết quả SHAP trên Test 2014J cho một lớp. Đối tượng có `unit`, `background` và `samples`. Mỗi lượt có `case_id` đã ẩn danh, `base_value`, `output_value` và `features`. Mỗi đặc trưng có `name`, `value` và `shap_value`. Có thể thêm `true_label`, `predicted_label` cho từng lượt. |
 
-### Xuất SHAP từ checkpoint ANN-LSTM v1
+### Xuất SHAP từ checkpoint ANN-LSTM
 
 Chạy PowerShell trong `demo_BI`, dùng môi trường Python của lần chạy mô hình. Trình xuất đối chiếu checkpoint với pipeline đã lưu và phát lại dự báo Test trước khi tính SHAP cho bốn lớp. Mặc định giải thích logit của 80 lượt Test, dùng 24 lượt Train + Dev làm tập nền, với seed 42 và hai vòng hoán vị. Dashboard đọc bốn JSON đã xuất từ `data/model_evaluation/shap/ANN-LSTM v1/F2_gomcum_phanvi/S1/`.
 
@@ -65,11 +70,67 @@ $annPython = 'D:\Thuc-nghiem-v3\ANN-LSTM-v1\.venv\Scripts\python.exe'
 & $annPython -X utf8 -B .\export_ann_lstm_shap.py --experiment-root 'D:\Thuc-nghiem-v3' --device auto
 ```
 
-## Bổ sung dự báo cho trang Dự đoán & cảnh báo
+### Xuất SHAP cho LR, DT, LSVC, LGBM, RF, TabM và EDuHINet
 
-`data/predictions/test_predictions.csv` là bản sao từ lần chạy chính thức **ANN-LSTM v1 · F2_gomcum_phanvi · S1 · seed 42**. CSV cần năm cột `code_module`, `code_presentation`, `id_student`, `p_Fail`, `p_Withdrawn`. Mỗi hàng là một lượt học. Hai xác suất dùng thang 0–1. Trang tính `p_Fail + p_Withdrawn` và dùng ngưỡng mô phỏng 50% theo mặc định. Khi thiếu CSV, KPI hiển thị `N/A` và các khung biểu đồ chờ số liệu.
+Chạy `export_model_shap.py` một lần cho mỗi mô hình trong môi trường Python của runtime tương ứng. Cài `shap==0.54.1` bên cạnh các gói của runtime trong bộ bàn giao. TabM và EDuHINet cần PyTorch phù hợp với thiết bị của lần chạy gốc. Runtime RF và EDuHINet dùng `imbalanced-learn==0.14.1`, các runtime còn lại trong nhóm này dùng `0.14.2`.
 
-`data/predictions/alert_features.csv` chứa các cột `clicks_week_1` đến `clicks_week_4`, `days_since_last_vle`, `n_assessments_due_by_day27` và `n_missed_due_by_day27` của cùng 9.213 lượt, trích từ `F2_gomcum_phanvi_test.csv` có SHA-256 khớp metadata lần chạy. Mã hiển thị của lượt được tạo bằng `prediction_data.display_id` từ khóa `(code_module, code_presentation, id_student)`. Để nối SHAP với một lượt, dùng đúng mã này trong trường `case_id` của tệp SHAP tương ứng.
+Trong tab **Giải thích bằng SHAP**, người xem chọn mô hình. Trang ưu tiên cấu hình có Macro-F1 Test cao nhất trong `report_summary.json`. Nếu cấu hình đó chưa có đủ bốn tệp SHAP, trang hiển thị cấu hình có điểm Test cao nhất trong các bản đã xuất và ghi rõ F/S đang xem. Trang có xếp hạng độ quan trọng, phân bố đóng góp, heatmap trung bình độ lớn SHAP theo lớp và biểu đồ phụ thuộc của đặc trưng số quan trọng nhất có biến thiên. Hai biểu đồ sau trình bày riêng kết quả của bốn lớp.
+
+| Mô hình | Runtime dưới `src/runtimes/` | Cấu hình có Macro-F1 Test cao nhất |
+|---|---|---|
+| LR | `BAN_GIAO_BASELINE` → `Baseline` | F2-P / S1 |
+| DT | `BAN_GIAO_BASELINE` → `Baseline` | F1 / S1 |
+| LSVC | `BAN_GIAO_ML` → `Linear_Boosting` | F0 / S1 |
+| LGBM | `BAN_GIAO_ML` → `Linear_Boosting` | F2-GP / S1 |
+| RF | `BAN_GIAO_ML` → `RF` | F2-P / S2 |
+| TabM | `BAN_GIAO_DL` → `TabM` | F2-B / S1 |
+| EDuHINet | `BAN_GIAO_DL` → `EDuHINet` | F2-GP / S1 |
+
+Ví dụ chạy từ `demo_BI` sau khi đã chọn môi trường của LR. Đổi `--model` và môi trường tương ứng cho các lần tiếp theo.
+
+```powershell
+python -X utf8 -B .\export_model_shap.py --experiment-root 'D:\Tong_hop_ket_qua_thuc_nghiem' --model LR --refit-missing
+```
+
+`--artifact-dir` chỉ đến thư mục chứa `pipeline.joblib` gốc nếu tệp đã được lưu ở chỗ khác. Khi thiếu pipeline, `--refit-missing` dùng tham số và số epoch đã chốt để fit lại trên Train + Dev. Riêng RF F2-P/S2 lấy tham số từ trial 19 trong bảng trial và đối chiếu với dự đoán Dev đã khóa. Script so sánh nhãn và toàn bộ xác suất Test gốc, hoặc điểm quyết định đối với LSVC, trước khi ghi SHAP. Nếu phép đối chiếu thất bại, script báo lỗi và giữ các tệp đã xuất trước đó. Với mô hình sâu, dùng `--device cuda` khi lần chạy gốc dùng CUDA.
+
+Mỗi lần xuất bốn JSON vào `data/model_evaluation/shap/<model>/<feature>/<strategy>/`, với tên thư mục `EDuHINet adapted` cho EDuHINet. Mặc định lấy 80 lượt Test, 24 lượt nền Train + Dev và hai vòng hoán vị. Có thể chỉnh bằng `--samples`, `--background` và `--permutations`. Bỏ cờ `--feature` và `--strategy` khi xuất dữ liệu cho dashboard để script tự chọn đúng cấu hình.
+
+## Chạy demo Dự báo sớm & hỗ trợ học tập
+
+Mở tab **Demo**. Tải lên một ZIP chứa bảy CSV gốc, hoặc chọn cả bảy CSV `courses.csv`, `studentInfo.csv`, `studentRegistration.csv`, `vle.csv`, `studentVle.csv`, `assessments.csv` và `studentAssessment.csv`. Chọn ANN-LSTM hoặc LightGBM rồi bấm **Chạy dự báo** để xem bốn kết quả dự báo, phân bố điểm nguy cơ và danh sách hỗ trợ.
+
+| Mô hình | Cấu hình tốt nhất (seed 42) | Macro-F1 Test |
+|---|---|---:|
+| ANN-LSTM | F2-GP / S1 | 41,93% |
+| LightGBM | F2-GP / S1 | 41,09% |
+
+Giới hạn tải lên là 1.024 MiB mỗi tệp, tổng dung lượng bảy CSV tối đa 2.048 MiB. Khởi động Streamlit từ thư mục `demo_BI` để sử dụng cấu hình trong `.streamlit/config.toml`.
+
+Mục **Chỉ số kiểm thử** hiển thị điểm tham chiếu của 9.213 lượt. Khi dữ liệu tải lên có `final_result` hợp lệ trong tập Test, mục này hiển thị thêm chỉ số tính từ dự báo vừa sinh, cùng số lượt có nhãn dùng để tính.
+
+### Luồng xử lý
+
+1. Nạp và làm sạch dữ liệu theo quy trình đặc trưng của thực nghiệm. App ghép hồ sơ, đăng ký và học phần để xác định lượt còn học ở cuối ngày 27, đọc log theo lô và khử trùng toàn dòng.
+2. Tạo `F0` gồm thông tin hồ sơ, các đặc trưng tương tác VLE cơ sở và chín đặc trưng tương tác bổ sung của V3.
+3. Tạo `F1` bằng cách mở rộng F0 với các đặc trưng bài nộp và hạn bài đã quan sát đến cuối ngày 27, gồm bốn đặc trưng hạn bài bổ sung.
+4. Tạo `F2_base` bằng cách bổ sung nhóm tiến độ nộp bài và nhóm nhịp độ tương tác vào F1.
+5. App gọi `transform` trên `F2_gomcum_phanvi.joblib` đã fit trên Train + Dev đi kèm mô hình được chọn để tạo `F2-GP`.
+6. Chia F2-GP theo quy tắc cố định của thực nghiệm. **Train** gồm `2013B` và `2013J`, **Dev** gồm `2014B`, **Test** gồm `2014J`. Bước tiếp theo dùng tập Test vừa tạo.
+7. Chạy pipeline của mô hình được chọn. ANN-LSTM gọi `prep.arrays` của `pipeline.joblib` rồi nạp `checkpoint.pt`. LightGBM gọi `predict_ml` trong `lgbm/src/engines.py` của thực nghiệm V3, dùng `pipeline.joblib` chứa cả tiền xử lý đã fit và bộ phân loại LightGBM. Hai pipeline đều giữ tham số của lần huấn luyện S1. App dùng `final_result` để tính chỉ số trên các lượt Test có nhãn.
+8. Biểu đồ và bảng lấy kết quả từ lần dự báo vừa chạy. Điểm nguy cơ bằng tổng xác suất Không đạt và Rút học phần. Quy tắc ưu tiên rà soát dùng mốc 50%. Danh sách có 20 lượt mỗi trang, dùng mã hiển thị ngắn theo thứ tự lượt học trong dữ liệu của lần chạy. Bấm vào một ô của lượt học để xem kết quả mô hình và số liệu học tập đã ghi nhận.
+
+Thanh tiến trình cập nhật theo các bước thực tế do tiến trình xử lý thông báo, với độ dài thanh tính theo số bước đã hoàn thành.
+
+Bước clean bổ sung phục vụ trang **Chất lượng dữ liệu** có luồng riêng. `data/predictions/test_predictions.csv` giữ kết quả chính thức để đối chiếu và xuất SHAP.
+
+### Gói dự báo đi kèm app
+
+`ann_lstm/src/` chứa các mô-đun thực nghiệm để dựng ANN-LSTM và các builder đặc trưng V3 dùng chung. `ann_lstm/artifacts/` chứa `checkpoint.pt`, `pipeline.joblib` và `F2_gomcum_phanvi.joblib` của bộ bàn giao.
+
+`lgbm/src/` chứa `common.py`, `engines.py` và `pa2_preprocessing.py` từ runtime LightGBM của thực nghiệm V3. `lgbm/artifacts/` chứa `pipeline.joblib`, bản xuất riêng `preprocessor.joblib` và pipeline tạo đặc trưng `F2_gomcum_phanvi.joblib` từ BAN_GIAO_DASHBOARD. Hàm dự báo gốc dùng `pipeline.joblib` để áp dụng tiền xử lý và mô hình trong cùng pipeline.
+
+App kiểm tra dấu vân tay của các artifact được nạp và chạy mô hình trong một tiến trình dùng cùng Python với Streamlit. CSV tải lên được đặt trong thư mục tạm của lần dự báo.
 
 ## Đối chiếu nhanh
 

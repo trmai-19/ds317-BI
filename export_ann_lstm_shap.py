@@ -1,11 +1,10 @@
-"""Export class-wise SHAP values from the official DS317 ANN-LSTM v1 checkpoint."""
+"""Export class-wise SHAP values from the official DS317 ANN-LSTM checkpoint."""
 
 import argparse
 import hashlib
 import json
 from pathlib import Path
 import sys
-from tempfile import TemporaryDirectory
 
 import joblib
 import numpy as np
@@ -13,14 +12,14 @@ import pandas as pd
 import shap
 import torch
 
-from prediction_data import KEY_FIELDS, PREDICTIONS_FILE, ROOT, WEEK_FIELDS, display_id
+from prediction_data import KEY_FIELDS, PREDICTIONS_FILE, ROOT, WEEK_FIELDS
+from shap_export import CLASSES, export_shap, feature_donors, permutation_values, positive_int
 
 
 MODEL = "ANN-LSTM-v1"
 FEATURE_SET = "F2_gomcum_phanvi"
 STRATEGY = "S1"
 SEED = 42
-CLASSES = ("Pass", "Distinction", "Fail", "Withdrawn")
 OUTPUT = ROOT / "data" / "model_evaluation" / "shap" / "ANN-LSTM v1" / FEATURE_SET / STRATEGY
 
 
@@ -39,7 +38,7 @@ def verify_run(model_root, data_root, run):
     metadata = read_json(run / "run_metadata.json")
     expected = {"model": MODEL, "feature": FEATURE_SET, "condition": STRATEGY, "seed": SEED, "smoke": False}
     if any(metadata.get(key) != value for key, value in expected.items()):
-        raise ValueError("Metadata không khớp cấu hình final ANN-LSTM v1 / F2-GP / S1 / 42.")
+        raise ValueError("Metadata không khớp cấu hình final ANN-LSTM / F2-GP / S1 / 42.")
 
     completion = read_json(run / "completion.json")
     identity = completion["identity"]
@@ -81,16 +80,6 @@ def verify_predictions(model, prep, test, published, device, batch_size):
     return logits, float(np.max(np.abs(probabilities - expected)))
 
 
-def feature_donors(frame, features):
-    # Mask whole source features using row indices so category IDs and missing flags stay paired.
-    donors = np.empty((len(frame), len(features)), dtype=np.int32)
-    for index, feature in enumerate(features):
-        codes, _ = pd.factorize(frame[feature], use_na_sentinel=False)
-        _, first = np.unique(codes, return_index=True)
-        donors[:, index] = first[codes]
-    return donors
-
-
 def masked_predictor(model, prep, frame, features, device):
     sequence, numeric, categories = prep.arrays(frame)
     metadata = prep.metadata()
@@ -116,62 +105,7 @@ def compute_shap(model, prep, background, samples, features, expected_logits, de
     frame = pd.concat((background, samples), ignore_index=True)
     donors = feature_donors(frame, features)
     predict = masked_predictor(model, prep, frame, features, device)
-    background_donors, sample_donors = donors[:len(background)], donors[len(background):]
-    np.testing.assert_allclose(predict(sample_donors), expected_logits, rtol=1e-4, atol=5e-6,
-                               err_msg="Đầu vào của SHAP không tái lập logit của mô hình.")
-    masker = shap.maskers.Independent(background_donors, max_samples=len(background_donors))
-    explainer = shap.PermutationExplainer(predict, masker, feature_names=features,
-                                         output_names=list(CLASSES), seed=SEED)
-    explanation = explainer(sample_donors, max_evals=permutations * (2 * len(features) + 1), batch_size=16)
-    values, bases = np.asarray(explanation.values), np.asarray(explanation.base_values)
-    if values.shape != (len(samples), len(features), len(CLASSES)) or bases.shape != expected_logits.shape:
-        raise ValueError(f"Định dạng SHAP không khớp: values={values.shape}, base_values={bases.shape}.")
-    np.testing.assert_allclose(bases + values.sum(axis=1), expected_logits, rtol=1e-4, atol=5e-5,
-                               err_msg="Tổng đóng góp SHAP và điểm nền không khớp logit.")
-    return values, bases
-
-
-def json_value(value):
-    if pd.isna(value):
-        return None
-    return value.item() if isinstance(value, np.generic) else value
-
-
-def export_shap(samples, predicted, features, logits, values, bases, metadata):
-    keys = samples[list(KEY_FIELDS)].astype(str).itertuples(index=False, name=None)
-    identifiers = [display_id(key) for key in keys]
-    true_labels = samples["pa2_label"].tolist()
-    example_values = samples[features].itertuples(index=False, name=None)
-    observed = [[{"name": feature, "value": json_value(value)}
-                 for feature, value in zip(features, row, strict=True)] for row in example_values]
-
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix=".ann-shap-", dir=OUTPUT.parent) as staging:
-        temporary = Path(staging)
-        for class_index, label in enumerate(CLASSES):
-            payload = dict(metadata, target_class=label, samples=[{
-                "case_id": case_id,
-                "true_label": true_labels[index],
-                "predicted_label": predicted[index],
-                "base_value": float(bases[index, class_index]),
-                "output_value": float(logits[index, class_index]),
-                "features": [dict(item, shap_value=float(value)) for item, value in zip(
-                    observed[index], values[index, :, class_index], strict=True
-                )],
-            } for index, case_id in enumerate(identifiers)])
-            (temporary / f"{label}.json").write_text(
-                json.dumps(payload, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
-            )
-        OUTPUT.mkdir(exist_ok=True)
-        for label in CLASSES:
-            (temporary / f"{label}.json").replace(OUTPUT / f"{label}.json")
-
-
-def positive_int(value):
-    count = int(value)
-    if count < 1:
-        raise argparse.ArgumentTypeError("Cần số nguyên dương.")
-    return count
+    return permutation_values(predict, donors, len(background), features, expected_logits, permutations, SEED)
 
 
 def main():
@@ -224,7 +158,7 @@ def main():
     samples = test.iloc[indices]
     print(f"Tính SHAP cho {len(samples)} lượt Test, nền {len(background)} lượt Train + Dev.", flush=True)
     values, bases = compute_shap(model, prep, background, samples, features, logits[indices], device, args.permutations)
-    export_shap(samples, published.iloc[indices]["y_pred"].tolist(), features, logits[indices], values, bases, {
+    export_shap(OUTPUT, samples, published.iloc[indices]["y_pred"].tolist(), features, logits[indices], values, bases, {
         "unit": "logit",
         "method": "PermutationExplainer",
         "background": f"{len(background)} lượt thật lấy từ Train + Dev với seed {SEED}",

@@ -2,33 +2,25 @@
 
 from html import escape
 
+import pandas as pd
 import streamlit as st
 
 import model_evaluation_charts as charts
-from charts import chart_heading
+from charts import INK, chart_heading
+from display_labels import feature_label, model_label
 from model_evaluation_data import (
-    CLASSES, DEFAULT_FEATURE, FEATURES, METRICS, MODELS, SPLITS, STRATEGIES, class_metrics, confusion_matrix,
-    load_report, shap_result,
+    DEFAULT_FEATURE, FEATURES, METRICS, MODELS, SPLITS, STRATEGIES, available_shap_configuration,
+    best_test_configuration, class_metrics, confusion_matrix, load_report, load_summary, load_shap_results,
 )
-from overview import ROOT, count_text, percent_text
+from overview import MISSING_VALUE, ROOT, percent_text
 
 
 FINAL_MODEL = "ANN-LSTM v1"
-SHAP_METHODS = {
-    "LR": ("LinearExplainer", "Giải thích logit của lớp chọn trên dữ liệu đã qua tiền xử lý."),
-    "LSVC": ("LinearExplainer", "Giải thích điểm decision_function của lớp chọn."),
-    "DT": ("TreeExplainer", "Giải thích đóng góp của các biến vào xác suất lớp từ cây quyết định."),
-    "RF": ("TreeExplainer", "Giải thích đóng góp của các biến vào xác suất lớp từ rừng cây."),
-    "LGBM": ("TreeExplainer", "Giải thích điểm thô theo lớp của mô hình boosting."),
-    "TabM": ("PermutationExplainer", "Giải thích xác suất lớp trung bình sau softmax của các thành viên."),
-    FINAL_MODEL: ("PermutationExplainer", "Giải thích logit theo lớp, gồm bốn tuần click và các biến còn lại."),
-    "EDuHINet adapted": ("PermutationExplainer", "Giải thích logit theo lớp qua chuỗi bốn tuần và nhánh đặc trưng còn lại."),
-}
 
 
 def score_text(value, metric="macro_f1"):
     if value is None:
-        return "N/A"
+        return MISSING_VALUE
     return f"{value:.4f}".replace(".", ",") if metric == "mcc" else percent_text(value)
 
 
@@ -38,7 +30,7 @@ def plot(fig, key):
 
 
 def model_picker(key):
-    return st.selectbox("Mô hình chi tiết", MODELS, index=MODELS.index(FINAL_MODEL), key=key)
+    return st.selectbox("Mô hình chi tiết", MODELS, index=MODELS.index(FINAL_MODEL), key=key, format_func=model_label)
 
 
 def configuration_pickers(feature_slot, strategy_slot, prefix):
@@ -62,78 +54,128 @@ def score_comparison(scores, model, feature, strategy, split):
         metric = (st.selectbox("Chỉ số so sánh", controls, format_func=METRICS.__getitem__,
                                label_visibility="collapsed", key="eval_comparison_metric")
                   if controls else "macro_f1")
-    rows = [(name, row[metric]) for name, row in compared.items() if row.get(metric) is not None]
+    rows = [(model_label(name), row[metric]) for name, row in compared.items() if row.get(metric) is not None]
     if rows:
-        plot(charts.ranking(rows, METRICS[metric], model, percent=metric != "mcc"), "eval_rank")
+        plot(charts.ranking(rows, METRICS[metric], model_label(model), percent=metric != "mcc"), "eval_rank")
     else:
         st.info("Chưa có điểm cho cấu hình đang chọn.")
 
 
-def experiment_summary(report):
-    with st.expander("Tổng hợp toàn bộ thực nghiệm", expanded=False):
-        st.caption("Số liệu công bố trong báo cáo. Mỗi trung bình có trọng số đều theo cấu hình ở seed 42.")
-        st.dataframe([{
-            "Mô hình": row["model"], "Macro-F1 Dev TB (18 ô)": score_text(row["dev_average"]),
-            "Macro-F1 Test TB (18 ô)": score_text(row["test_average"]),
-            "Macro-F1 Test TB (S1)": score_text(row["test_s1_average"]),
-            "S1 có Macro-F1 > 40%": row["s1_above_40"],
-            "Ô Test đạt đỉnh": f"{FEATURES[row['peak_feature_set']]} / {row['peak_strategy']}",
-            "Macro-F1 tại đỉnh": score_text(row["peak_macro_f1"]),
-            "Risk Recall tại đỉnh": score_text(row["peak_risk_recall"]),
-        } for row in report["model_summary"]], width="stretch", hide_index=True)
-        st.markdown("**Trung bình theo cách cân bằng lớp**")
-        st.dataframe([{
-            "Cân bằng lớp": STRATEGIES[row["strategy"]], "Macro-F1 Dev": score_text(row["dev_macro_f1"]),
-            "Macro-F1 Test": score_text(row["test_macro_f1"]), "Accuracy Test": score_text(row["test_accuracy"]),
-            "Risk Recall Test": score_text(row["test_risk_recall"]),
-        } for row in report["balance_summary"]], width="stretch", hide_index=True)
+def score_heat_colors(column):
+    white = (255, 255, 255)
+    lavender = (204, 193, 246)
+    low, high = column.min(), column.max()
+    styles = []
+    for value in column:
+        if pd.isna(value):
+            styles.append("")
+            continue
+        if high > low and value == high:
+            styles.append("background-color: #6C4AB6; color: #ffffff; font-weight: 700")
+            continue
+        fraction = (value - low) / (high - low) if high > low else .5
+        color = ", ".join(str(round(start + fraction * (end - start)))
+                          for start, end in zip(white, lavender, strict=True))
+        styles.append(f"background-color: rgb({color}); color: {INK}")
+    return styles
+
+
+def summary_heatmap(rows, labels, metric_keys):
+    if not rows:
+        st.info("Chưa có số liệu tổng hợp.")
+        return
+    row_label = next(iter(labels.values()))
+    frame = pd.DataFrame(rows, columns=list(labels)).rename(columns=labels).set_index(row_label)
+    metrics = [labels[key] for key in metric_keys]
+    styled = (frame.style.apply(score_heat_colors, axis=0, subset=metrics)
+              .format(score_text, subset=metrics, na_rep=MISSING_VALUE))
+    st.table(styled)
+
+
+def experiment_summary_tab():
+    try:
+        report = load_summary()
+    except (OSError, ValueError) as error:
+        st.error(f"Không đọc được kết quả tổng hợp. {error}")
+        return
+
+    model_labels = {
+        "model": "Mô hình",
+        "dev_average": "Macro-F1 trung bình · Hiệu chỉnh (18 cấu hình)",
+        "test_average": "Macro-F1 trung bình · Kiểm tra (18 cấu hình)",
+        "test_s1_average": "Macro-F1 trung bình · Kiểm tra (S1)",
+        "peak_macro_f1": "Macro-F1 tại đỉnh",
+        "peak_risk_recall": "Risk Recall tại đỉnh",
+        "peak_configuration": "Cấu hình tốt nhất trên tập kiểm tra",
+    }
+    balance_labels = {
+        "strategy": "Cân bằng lớp",
+        "dev_macro_f1": "Macro-F1 · Hiệu chỉnh",
+        "test_macro_f1": "Macro-F1 · Kiểm tra",
+        "test_accuracy": "Accuracy · Kiểm tra",
+        "test_risk_recall": "Risk Recall · Kiểm tra",
+    }
+    st.markdown("#### Tổng hợp theo mô hình")
+    model_rows = [{**row, "model": model_label(row["model"]),
+                   "peak_configuration": f"{FEATURES[row['peak_feature_set']]} / {row['peak_strategy']}"}
+                  for row in report["model_summary"]]
+    summary_heatmap(model_rows, model_labels,
+                    ("dev_average", "test_average", "test_s1_average", "peak_macro_f1", "peak_risk_recall"))
+
+    st.markdown("#### Trung bình theo cách cân bằng lớp")
+    balance_rows = [{**row, "strategy": STRATEGIES[row["strategy"]]} for row in report["balance_summary"]]
+    summary_heatmap(balance_rows, balance_labels, ("dev_macro_f1", "test_macro_f1", "test_accuracy", "test_risk_recall"))
 
 
 def detail_scores(row):
     blocks = []
-    for index, metric in enumerate(tuple(METRICS)[:4]):
-        accent = ("", "", "overview-kpi-fail", "overview-kpi-withdrawn")[index]
+    accents = {"recall_fail": "overview-kpi-fail", "recall_withdrawn": "overview-kpi-withdrawn"}
+    for metric, label in METRICS.items():
         blocks.append(f"""
-            <div class="overview-kpi {accent}">
-              <div class="overview-kpi-label">{escape(METRICS[metric])}</div>
+            <div class="overview-kpi {accents.get(metric, '')}">
+              <div class="overview-kpi-label">{escape(label)}</div>
               <div class="overview-kpi-value">{score_text(row.get(metric), metric)}</div>
             </div>
         """)
     st.html('<div class="overview-kpi-grid eval-kpis">' + "".join(blocks) + "</div>")
-    st.caption(f"Accuracy {score_text(row.get('accuracy'))} · MCC {score_text(row.get('mcc'), 'mcc')}. "
-               "Risk Recall là trung bình Recall Fail và Recall Withdrawn trên bốn lớp.")
 
 
 def model_detail(scores, report, model, feature, strategy, split):
     case = (model, feature, strategy, split)
-    st.markdown(f"#### {model} · {FEATURES[feature]} / {strategy} · {SPLITS[split]}")
-    detail_scores(scores.get(case, {}))
+    st.markdown(f"#### {model_label(model)} · {FEATURES[feature]} / {strategy} · {SPLITS[split]}")
+    score = scores.get(case, {})
+    detail_scores(score)
     try:
-        matrix, source = confusion_matrix(case, report["documented_detail"])
+        matrix, _ = confusion_matrix(case, report.get("documented_detail"))
     except (OSError, ValueError, TypeError, KeyError) as error:
         st.warning(f"Không đọc được ma trận nhầm lẫn. {error}")
-        return
+        matrix = None
 
-    if matrix is None:
-        st.info("Chưa có ma trận nhầm lẫn cho cấu hình này trong gói báo cáo hiện tại.")
+    class_scores = class_metrics(matrix) if matrix is not None else score.get("classes", [])
+    missing_matrix = "Chưa có ma trận nhầm lẫn cho cấu hình này trong dữ liệu bàn giao."
+    if matrix is None and not class_scores:
+        st.info(missing_matrix)
         return
 
     left, right = st.columns(2, gap="medium")
     with left, st.container(key="eval_matrix"):
-        with st.container(key="chart_head_eval_matrix", horizontal=True, vertical_alignment="top"):
-            st.html(chart_heading("Ma trận nhầm lẫn", "Hàng là nhãn thật. Cột là nhãn dự báo."))
-            display = st.selectbox("Đơn vị ma trận", ("Số lượt", "% theo hàng"),
-                                   label_visibility="collapsed", key="eval_matrix_units", width=145)
-        plot(charts.confusion_heatmap(matrix, normalized=display == "% theo hàng"), "eval_confusion")
+        if matrix is None:
+            st.markdown("#### Ma trận nhầm lẫn")
+            st.info(missing_matrix)
+        else:
+            with st.container(key="chart_head_eval_matrix", horizontal=True, vertical_alignment="top"):
+                st.html(chart_heading("Ma trận nhầm lẫn", "Hàng là nhãn thật. Cột là nhãn dự báo."))
+                display = st.selectbox("Đơn vị ma trận", ("Số lượt", "% theo hàng"),
+                                       label_visibility="collapsed", key="eval_matrix_units", width=145)
+            plot(charts.confusion_heatmap(matrix, normalized=display == "% theo hàng"), "eval_confusion")
     with right, st.container(key="eval_classes"):
         st.html(chart_heading("Hiệu năng theo từng lớp", "Di chuột để xem số lượt thật của từng lớp."))
-        plot(charts.class_comparison(class_metrics(matrix)), "eval_class_scores")
-    st.caption(f"Nguồn ma trận · {source} · {count_text(sum(map(sum, matrix)))} lượt.")
+        plot(charts.class_comparison(class_scores), "eval_class_scores")
 
 
 def performance_tab():
     try:
-        scores, report, source, sources = load_report()
+        scores, report, _, _ = load_report()
     except (OSError, ValueError, KeyError) as error:
         st.error(f"Không đọc được bảng điểm thực nghiệm. {error}")
         return
@@ -145,78 +187,82 @@ def performance_tab():
         feature, strategy = configuration_pickers(feature_slot, strategy_slot, "eval")
         with model_slot:
             model = model_picker("eval_model")
-    if source == "report_metrics.csv":
-        st.caption("Nguồn · Tổng hợp và phân tích kết quả DS317 v3. Phụ lục A có Macro-F1 của 144 cấu hình trên cả Dev và Test. "
-                   "Các ô N/A là chỉ số chưa được công bố cho cấu hình đang xem.")
-    elif sources:
-        st.caption("Nguồn · " + " · ".join(f"{name} ({count_text(count)} dòng)" for name, count in sorted(sources.items())))
-    else:
-        st.caption(f"Nguồn bảng điểm chi tiết · {source}.")
-
     left, right = st.columns(2, gap="medium")
     with left, st.container(key="eval_ranking"):
         score_comparison(scores, model, feature, strategy, split)
     with right, st.container(key="eval_heatmap"):
-        st.html(chart_heading("Macro-F1 theo bộ đặc trưng", f"{SPLITS[split]} · {STRATEGIES[strategy]} · Cả sáu bộ F"))
+        st.html(chart_heading("Macro-F1 theo bộ đặc trưng",
+                              f"{SPLITS[split]} · {STRATEGIES[strategy]} · Thang màu chung cho mọi cấu hình"))
         fig = charts.feature_heatmap(scores, strategy, split)
         if fig is None:
             st.info("Chưa có Macro-F1 trong phạm vi này.")
         else:
             plot(fig, "eval_features")
-        st.caption("F2-B · Cơ sở, F2-G · Gom cụm, F2-P · Phân vị, F2-GP · Gom cụm và phân vị.")
-    experiment_summary(report)
     model_detail(scores, report, model, feature, strategy, split)
-    st.caption("Dev dùng để chọn siêu tham số. Test chấm mô hình fit lại trên Train+Dev. Đỉnh Test là kết quả quan sát trong ma trận thực nghiệm.")
 
 
-def shap_global(result):
-    ranked = charts.top_features(result["samples"])
+def shap_global(results):
+    samples = [{"features": sample["features"], "output_class": label}
+               for label, result in results.items() for sample in result["samples"]]
+    all_ranked = charts.top_features(samples, limit=None)
+    ranked = all_ranked[:10]
     left, right = st.columns(2, gap="medium")
     with left, st.container(key="eval_shap_rank"):
-        st.html(chart_heading("Đặc trưng quan trọng", "Xếp theo trung bình độ lớn SHAP trên các lượt được giải thích."))
-        plot(charts.ranking(ranked, "Trung bình |SHAP|", None, percent=False), "eval_shap_importance")
+        st.html(chart_heading("Đặc trưng quan trọng", "Trung bình độ lớn SHAP trên cả bốn lớp và các lượt được giải thích."))
+        labeled = [(feature_label(name), value) for name, value in ranked]
+        plot(charts.ranking(labeled, "Trung bình |SHAP|", None, percent=False), "eval_shap_importance")
     with right, st.container(key="eval_shap_swarm"):
-        st.html(chart_heading("Phân bố đóng góp", "Giá trị âm hạ điểm lớp đang chọn. Giá trị dương nâng điểm lớp đó."))
-        plot(charts.shap_distribution(result["samples"], ranked), "eval_shap_distribution")
+        st.html(chart_heading("Phân bố đóng góp",
+                              "Màu thể hiện giá trị tương đối của đặc trưng số, từ thấp đến cao."))
+        plot(charts.shap_distribution(samples, ranked), "eval_shap_distribution")
 
-
-def shap_local(result):
-    with st.container(key="eval_shap_case"):
-        st.html(chart_heading("Giải thích từng lượt", "Tổng các đóng góp đưa điểm nền tới đầu ra của mô hình."))
-        cases = {sample["case_id"]: sample for sample in result["samples"]}
-        selected = st.selectbox("Chọn lượt đã ẩn danh", tuple(cases), key="eval_shap_case_id")
-        sample = cases[selected]
-        if sample.get("true_label") and sample.get("predicted_label"):
-            st.caption(f"Nhãn thật {sample['true_label']} · Nhãn dự báo {sample['predicted_label']}")
-        plot(charts.shap_waterfall(sample), "eval_shap_waterfall")
+    left, right = st.columns(2, gap="medium")
+    unit = next(iter(results.values()))["unit"]
+    with left, st.container(key="eval_shap_class_heatmap"):
+        st.html(chart_heading("Độ quan trọng theo lớp", f"Trung bình |SHAP| của từng đặc trưng. Đơn vị {unit}."))
+        plot(charts.shap_class_heatmap(results, ranked), "eval_shap_class_importance")
+    with right, st.container(key="eval_shap_dependence"):
+        dependence = charts.shap_dependence(samples, all_ranked, unit)
+        if dependence is None:
+            st.markdown("#### SHAP theo giá trị đặc trưng")
+            st.info("Các lượt được giải thích chưa có đặc trưng số biến thiên để vẽ biểu đồ.")
+        else:
+            name, figure = dependence
+            st.html(chart_heading("SHAP theo giá trị đặc trưng",
+                                  f"{feature_label(name)} · Đóng góp SHAP theo giá trị quan sát ở mỗi lớp."))
+            plot(figure, "eval_shap_dependence_plot")
 
 
 def shap_tab():
     with st.container(key="eval_shap_filters"):
-        model_slot, feature_slot, strategy_slot, label_slot = st.columns(4)
+        model_slot, config_slot, test_slot, dev_slot = st.columns((1.35, 1, 1, 1))
         with model_slot:
             model = model_picker("eval_shap_model")
-        feature, strategy = configuration_pickers(feature_slot, strategy_slot, "eval_shap")
-        with label_slot:
-            label = st.selectbox("Lớp đầu ra", CLASSES, index=CLASSES.index("Fail"), key="eval_shap_label")
-    method, description = SHAP_METHODS[model]
-    st.caption(f"Test 2014J · {model} · {method}. {description}")
     try:
-        result = shap_result(model, feature, strategy, label)
+        scores, _, _, _ = load_report()
+        preferred = best_test_configuration(model)
+        config = available_shap_configuration(model, preferred, scores)
+        results = load_shap_results(model, *config[:2]) if config else None
     except (OSError, ValueError, TypeError, KeyError) as error:
         st.error(f"Không đọc được kết quả SHAP. {error}")
         return
 
-    if result is None:
+    feature, strategy, test_score = config or preferred
+    dev_score = scores.get((model, feature, strategy, "dev"), {}).get("macro_f1")
+    for slot, title, value in (
+        (config_slot, "Tập F/S", f"{FEATURES[feature]} / {strategy}"),
+        (test_slot, "Macro-F1 Test", score_text(test_score)),
+        (dev_slot, "Macro-F1 Dev", score_text(dev_score)),
+    ):
+        with slot:
+            st.html(f'<dl class="eval-shap-field"><dt>{escape(title)}</dt><dd>{escape(value)}</dd></dl>')
+
+    if not results:
         with st.container(key="eval_shap_empty"):
-            st.html(chart_heading("Giải thích toàn cục và từng lượt", "Chờ tệp SHAP của mô hình, cấu hình và lớp đang chọn."))
-            st.caption("Kết quả sẽ hiện mức độ quan trọng của đặc trưng, chiều đóng góp và biểu đồ waterfall cho từng lượt.")
+            st.info("Chưa có đủ kết quả SHAP cho mô hình này.")
         return
 
-    sample_scope = result.get("sample_selection") or f"{count_text(len(result['samples']))} lượt được giải thích"
-    st.caption(f"{sample_scope} · Đơn vị {result['unit']} · Tập nền {result['background']}")
-    shap_global(result)
-    shap_local(result)
+    shap_global(results)
 
 
 def render():
@@ -230,8 +276,11 @@ def render():
         <div class="overview-dataset"><strong>144 cấu hình</strong><span>8 mô hình · 4 lớp kết quả</span></div>
       </header>
     """)
-    performance, shap = st.tabs(("Hiệu năng & so sánh thực nghiệm", "Giải thích bằng SHAP"))
+    performance, summary, shap = st.tabs(("Hiệu năng & so sánh thực nghiệm", "Tổng hợp toàn bộ thực nghiệm",
+                                          "Giải thích bằng SHAP"))
     with performance:
         performance_tab()
+    with summary, st.container(key="eval_summary"):
+        experiment_summary_tab()
     with shap:
         shap_tab()

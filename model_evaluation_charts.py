@@ -2,28 +2,81 @@
 
 from collections import Counter, defaultdict
 from html import escape
+from math import ceil, floor, isfinite
 from statistics import mean
+from textwrap import wrap
+
+from plotly.colors import sample_colorscale, unlabel_rgb
+from plotly.subplots import make_subplots
 
 import charts
+from display_labels import feature_label, feature_value_label, model_label
 from model_evaluation_data import CLASSES, FEATURES, MODELS
-from overview import count_text, percent_text
+from overview import MISSING_VALUE, count_text, percent_text
 
 
-JADE_SCALE = [(0, "#eff8f4"), (.45, "#a5d9c8"), (1, "#348874")]
+HEATMAP_SCALE = [
+    [0, "#F5F8FF"],
+    [.16, charts.BLUE_LIGHT],
+    [.40, charts.PERIWINKLE],
+    [.60, charts.WITHDRAWN],
+    [.82, charts.FAIL],
+    [1, "#332064"],
+]
+
+
+def heatmap_colorbar(title, tickformat, **options):
+    return {
+        "title": {"text": title, "side": "top", "font": {"size": 11, "color": charts.INK}},
+        "tickformat": tickformat, "tickfont": {"size": 10, "color": charts.INK},
+        "thickness": 13, "len": .9, "x": 1.02, "xanchor": "left",
+        "outlinewidth": 0, "ticks": "outside", "ticklen": 4,
+        "tickcolor": charts.REFERENCE, "nticks": 5, **options,
+    }
+
+
+def cell_text_color(position):
+    rgb = unlabel_rgb(sample_colorscale(HEATMAP_SCALE, [position])[0])
+    channels = [channel / 255 for channel in rgb]
+    linear = [channel / 12.92 if channel <= .04045 else ((channel + .055) / 1.055) ** 2.4
+              for channel in channels]
+    luminance = sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722), strict=True))
+    return "#FFFFFF" if luminance < .18 else "#111111"
+
+
+def heatmap_annotations(chart, x, y, values, labels, lower, upper, *, size=11):
+    for y_label, row, texts in zip(y, values, labels, strict=True):
+        for x_label, value, text in zip(x, row, texts, strict=True):
+            if not text:
+                continue
+            color = charts.MUTED
+            if value is not None:
+                position = min(1, max(0, (float(value) - lower) / (upper - lower)))
+                color = cell_text_color(position)
+            chart.add_annotation(x=x_label, y=y_label, text=text, showarrow=False,
+                                 font={"size": size, "color": color})
+
+
+def wrapped_label(label):
+    return "<br>".join(escape(line) for line in wrap(label, width=31, max_lines=2, placeholder="…"))
 
 
 def ranking(rows, label, selected_model, *, percent=True):
     ordered = sorted(rows, key=lambda row: row[1], reverse=True)
     models, values = zip(*ordered, strict=True)
+    colors = charts.FAIL if selected_model is None else [
+        charts.FAIL if model == selected_model else charts.LAVENDER_LIGHT for model in models
+    ]
     chart = charts.figure()
     chart.add_bar(y=models, x=values, orientation="h", textposition="outside", cliponaxis=False,
                   text=[percent_text(value) if percent else f"{value:.4f}" for value in values],
-                  marker_color=[charts.COMPLETE if model == selected_model else charts.JADE_LIGHT for model in models],
+                  marker_color=colors,
                   hovertemplate="%{y}<br>" + label + " %{text}<extra></extra>")
-    chart.update_layout(height=334, margin={"r": 43})
+    chart.update_layout(height=355, margin={"r": 43})
     chart.update_xaxes(tickformat=".0%" if percent else ".2f", rangemode="tozero",
                        showline=False, title_text=label)
-    chart.update_yaxes(autorange="reversed", showgrid=False)
+    chart.update_yaxes(autorange="reversed", showgrid=False, tickmode="array", tickvals=models,
+                       ticktext=[wrapped_label(model) for model in models])
     return chart
 
 
@@ -33,15 +86,21 @@ def feature_heatmap(scores, strategy, split):
     observed = [value for row in rows for value in row if value is not None]
     if not observed:
         return None
+    all_scores = [row["macro_f1"] for row in scores.values() if row.get("macro_f1") is not None]
+    lower = floor(min(all_scores) * 100) / 100
+    upper = max(ceil(max(all_scores) * 100) / 100, lower + .01)
+    x = tuple(FEATURES.values())
+    y = [model_label(model) for model in MODELS]
+    text = [[percent_text(value) if value is not None else "" for value in row] for row in rows]
     chart = charts.figure()
-    chart.add_heatmap(x=tuple(FEATURES.values()), y=MODELS, z=rows,
-                      zmin=min(observed), zmax=max(max(observed), min(observed) + .0001),
-                      text=[[percent_text(value) if value is not None else "" for value in row] for row in rows],
-                      texttemplate="%{text}", textfont={"size": 10}, xgap=3, ygap=3,
-                      colorscale=JADE_SCALE, showscale=False, hoverongaps=False,
+    chart.add_heatmap(x=x, y=y, z=rows, zmin=lower, zmax=upper,
+                      text=text, xgap=1, ygap=1,
+                      colorscale=HEATMAP_SCALE, showscale=True, hoverongaps=False,
+                      colorbar=heatmap_colorbar("Macro-F1", ".0%"),
                       hovertemplate="%{y} · %{x}<br>Macro-F1 %{text}<extra></extra>")
-    chart.update_layout(height=334)
-    chart.update_xaxes(showgrid=False)
+    heatmap_annotations(chart, x, y, rows, text, lower, upper)
+    chart.update_layout(height=380, margin={"t": 28, "r": 90})
+    chart.update_xaxes(side="top", showgrid=False)
     chart.update_yaxes(autorange="reversed", showgrid=False)
     return chart
 
@@ -49,29 +108,36 @@ def feature_heatmap(scores, strategy, split):
 def confusion_heatmap(matrix, *, normalized):
     fractions = [[count / sum(row) if sum(row) else None for count in row] for row in matrix]
     counts = [[count_text(value) for value in row] for row in matrix]
-    rates = [[percent_text(value) if value is not None else "N/A" for value in row] for row in fractions]
+    rates = [[percent_text(value) if value is not None else MISSING_VALUE for value in row] for row in fractions]
     hover = [[[count, rate] for count, rate in zip(row_counts, row_rates, strict=True)]
              for row_counts, row_rates in zip(counts, rates, strict=True)]
+    values = fractions if normalized else matrix
+    text = rates if normalized else counts
+    upper = 1 if normalized else max(1, max(max(row) for row in matrix))
+    colorbar = (heatmap_colorbar("% theo hàng", ".0%", tickvals=[0, .25, .5, .75, 1])
+                if normalized else heatmap_colorbar("Số lượt", ",d"))
     chart = charts.figure()
-    chart.add_heatmap(x=CLASSES, y=CLASSES, z=fractions if normalized else matrix,
-                      zmin=0, zmax=1 if normalized else None, colorscale=JADE_SCALE,
-                      text=rates if normalized else counts, texttemplate="%{text}", xgap=4, ygap=4,
-                      customdata=hover, showscale=False,
+    chart.add_heatmap(x=CLASSES, y=CLASSES, z=values,
+                      zmin=0, zmax=upper, colorscale=HEATMAP_SCALE,
+                      text=text, xgap=1, ygap=1,
+                      customdata=hover, showscale=True, hoverongaps=False, colorbar=colorbar,
                       hovertemplate="Thật %{y}<br>Dự báo %{x}<br>%{customdata[0]} lượt · %{customdata[1]} theo hàng<extra></extra>")
-    chart.update_layout(height=292)
-    chart.update_xaxes(title_text="Nhãn dự báo", showgrid=False)
-    chart.update_yaxes(title_text="Nhãn thật", autorange="reversed", showgrid=False)
+    heatmap_annotations(chart, CLASSES, CLASSES, values, text, 0, upper, size=12)
+    chart.update_layout(height=350, margin={"t": 28, "r": 100, "b": 20})
+    chart.update_xaxes(title_text="Nhãn dự báo", showgrid=False, constrain="domain")
+    chart.update_yaxes(title_text="Nhãn thật", autorange="reversed", showgrid=False,
+                       scaleanchor="x", scaleratio=1, constrain="domain")
     return chart
 
 
 def class_comparison(rows):
     chart = charts.figure(legend=True)
-    for key, label, color in (("precision", "Precision", charts.JADE_LIGHT), ("recall", "Recall", charts.FAIL),
-                              ("f1", "F1", charts.COMPLETE)):
+    for key, label, color in (("precision", "Precision", charts.PERIWINKLE), ("recall", "Recall", charts.FAIL),
+                              ("f1", "F1", charts.WITHDRAWN)):
         chart.add_bar(name=label, x=CLASSES, y=[row[key] for row in rows], marker_color=color,
                       customdata=[[percent_text(row[key]), count_text(row["support"])] for row in rows],
-                      hovertemplate=label + " %{customdata[0]}<br>%{x} · Support %{customdata[1]}<extra></extra>")
-    chart.update_layout(barmode="group", height=292)
+                      hovertemplate=label + " %{customdata[0]}<br>%{x} · Support %{customdata[1]} lượt<extra></extra>")
+    chart.update_layout(barmode="group", height=350)
     chart.update_xaxes(showgrid=False)
     chart.update_yaxes(tickformat=".0%", range=[0, 1])
     return chart
@@ -91,7 +157,7 @@ def shap_distribution(samples, ranked_features):
     by_feature = defaultdict(list)
     for sample in samples:
         for feature in sample["features"]:
-            by_feature[feature["name"]].append(feature)
+            by_feature[feature["name"]].append({**feature, "output_class": sample["output_class"]})
     span = max((abs(item["shap_value"]) for name in names for item in by_feature[name]), default=0) or 1
     for index, name in enumerate(names):
         points = by_feature[name]
@@ -106,38 +172,81 @@ def shap_distribution(samples, ranked_features):
             offsets.append((1 if level % 2 else -1) * min((level + 1) // 2 * .055, .31))
         chart.add_scatter(
             x=[item["shap_value"] for item in points], y=[index + offset for offset in offsets], mode="markers",
-            marker={"size": 7, "opacity": .71, "colorscale": [(0, "#308d83"), (1, charts.FAIL)],
-                    "cmin": 0, "cmax": 1, "color": [
+            marker={"size": 7, "opacity": .8, "coloraxis": "coloraxis", "color": [
                         (item["value"] - low) / (high - low)
                         if high > low and type(item.get("value")) in (int, float) else .5 for item in points]},
-            customdata=[[escape(name), escape(str(item.get("value", "N/A")))] for item in points],
-            hovertemplate="%{customdata[0]} = %{customdata[1]}<br>SHAP %{x:.4f}<extra></extra>",
+            customdata=[[escape(feature_label(name)), escape(feature_value_label(name, item.get("value"))),
+                         item["output_class"]]
+                        for item in points],
+            hovertemplate="%{customdata[0]} = %{customdata[1]}<br>Lớp %{customdata[2]} · SHAP %{x:.4f}<extra></extra>",
         )
-    chart.update_layout(height=355)
-    chart.update_xaxes(title_text="Giá trị SHAP", zeroline=True, zerolinecolor="#abc7ba")
-    chart.update_yaxes(tickmode="array", tickvals=list(range(len(names))), ticktext=names,
+    chart.update_layout(
+        height=355, margin={"r": 76},
+        coloraxis={"colorscale": [[0, "#7697E5"], [.5, charts.WITHDRAWN], [1, charts.VIOLET_DEEP]],
+                   "cmin": 0, "cmax": 1, "showscale": True,
+                   "colorbar": heatmap_colorbar("Giá trị", "", tickvals=[0, 1], ticktext=["Thấp", "Cao"])},
+    )
+    chart.update_xaxes(title_text="Giá trị SHAP", zeroline=True, zerolinecolor=charts.REFERENCE)
+    chart.update_yaxes(tickmode="array", tickvals=list(range(len(names))),
+                       ticktext=[wrapped_label(feature_label(name)) for name in names],
                        autorange="reversed", showgrid=False)
     return chart
 
 
-def shap_waterfall(sample):
-    ordered = sorted(sample["features"], key=lambda item: abs(item["shap_value"]), reverse=True)
-    contributions = [(item["name"], item["shap_value"]) for item in ordered[:8]]
-    if len(ordered) > 8:
-        contributions.append(("Các biến còn lại", sum(item["shap_value"] for item in ordered[8:])))
-    residual = sample["output_value"] - sample["base_value"] - sum(value for _, value in contributions)
-    if abs(residual) > .000001:
-        contributions.append(("Sai số xấp xỉ", residual))
-    labels = ["Điểm nền", *[name for name, _ in contributions], "Đầu ra"]
-    values = [sample["base_value"], *[value for _, value in contributions], 0]
+def shap_class_heatmap(results, ranked_features):
+    names = [name for name, _ in ranked_features]
+    importance = {label: dict(top_features(results[label]["samples"], limit=None)) for label in CLASSES}
+    values = [[importance[label].get(name) for label in CLASSES] for name in names]
+    maximum = max((value for row in values for value in row if value is not None), default=0)
+    text = [[format(value, ".3g") if value is not None else "" for value in row] for row in values]
     chart = charts.figure()
-    chart.add_waterfall(
-        orientation="h", y=labels, x=values,
-        measure=["absolute", *["relative"] * len(contributions), "total"],
-        increasing={"marker": {"color": charts.FAIL}}, decreasing={"marker": {"color": charts.COMPLETE}},
-        totals={"marker": {"color": "#387e6b"}}, connector={"line": {"color": "#a2bdb3"}},
+    upper = maximum or 1
+    chart.add_heatmap(
+        x=CLASSES, y=names, z=values, zmin=0, zmax=upper, colorscale=HEATMAP_SCALE, showscale=True,
+        colorbar=heatmap_colorbar("|SHAP|", ".2g"),
+        text=text, xgap=1, ygap=1,
+        customdata=[[escape(feature_label(name))] * len(CLASSES) for name in names], hoverongaps=False,
+        hovertemplate="%{customdata} · %{x}<br>Trung bình |SHAP| %{z:.4g}<extra></extra>",
     )
-    chart.update_layout(height=350, waterfallgap=.31)
-    chart.update_xaxes(title_text="Điểm đầu ra", zeroline=True, zerolinecolor="#abc7ba")
-    chart.update_yaxes(autorange="reversed", showgrid=False)
+    heatmap_annotations(chart, CLASSES, names, values, text, 0, upper, size=10)
+    chart.update_layout(height=355, margin={"t": 28, "r": 78})
+    chart.update_xaxes(side="top", showgrid=False)
+    chart.update_yaxes(autorange="reversed", showgrid=False, tickmode="array", tickvals=names,
+                       ticktext=[wrapped_label(feature_label(name)) for name in names])
     return chart
+
+
+def shap_dependence(samples, ranked_features, unit):
+    points = defaultdict(lambda: defaultdict(list))
+    for sample in samples:
+        for feature in sample["features"]:
+            value = feature.get("value")
+            if type(value) in (int, float) and isfinite(value):
+                points[feature["name"]][sample["output_class"]].append((value, feature["shap_value"]))
+
+    name = next((name for name, _ in ranked_features
+                 if len({value for group in points[name].values() for value, _ in group}) > 1), None)
+    if name is None:
+        return None
+
+    chart = make_subplots(rows=2, cols=2, shared_xaxes="all", shared_yaxes="all",
+                          horizontal_spacing=.12, vertical_spacing=.18, subplot_titles=CLASSES)
+    chart.update_layout(charts.figure().layout)
+    chart.update_layout(height=355, margin={"t": 28, "b": 25})
+    chart.update_annotations(font={"size": 13, "color": charts.INK})
+    for index, label in enumerate(CLASSES):
+        row, column = divmod(index, 2)
+        group = points[name].get(label, ())
+        if group:
+            x, y = zip(*group, strict=True)
+            chart.add_scatter(
+                x=x, y=y, mode="markers", marker={"size": 6, "color": charts.FAIL, "opacity": .62}, name=label,
+                hovertemplate=f"{escape(feature_label(name))} %{{x:.4g}}<br>"
+                              f"SHAP %{{y:.4g}} · {escape(unit)}<extra>{label}</extra>",
+                row=row + 1, col=column + 1,
+            )
+    chart.update_xaxes(automargin=True, gridcolor=charts.GRID)
+    chart.update_xaxes(title_text="Giá trị đặc trưng", row=2)
+    chart.update_yaxes(automargin=True, gridcolor=charts.GRID, zeroline=True, zerolinecolor=charts.REFERENCE)
+    chart.update_yaxes(title_text="Giá trị SHAP", col=1)
+    return name, chart
